@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marketplace — COLD SIGHT</title>
+  <title>Freshness Rescue Marketplace — COLD SIGHT</title>
   <link rel="stylesheet" href="./assets/css/variables.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
@@ -16,21 +16,76 @@
       <main class="cs-main-content">
         <div id="mkt-alert" class="cs-alert" hidden></div>
 
+        <!-- 4 Marketplace KPIs -->
+        <section id="mkt-kpis" class="cs-grid-4"></section>
+
+        <!-- View Switcher & Filters -->
         <section class="cs-card" style="padding:0.9rem 1.1rem;">
-          <div class="cs-row">
+          <div class="cs-row" style="justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div class="cs-row" style="gap:0.45rem;">
+              <button class="cs-btn cs-btn-sm mkt-tab-btn" data-tab="lots" type="button">Near-Expiry Clearance Lots</button>
+              <button class="cs-btn cs-btn-secondary cs-btn-sm mkt-tab-btn" data-tab="buyers" type="button">Rescue Buyers Directory</button>
+              <button class="cs-btn cs-btn-secondary cs-btn-sm mkt-tab-btn" data-tab="storage" type="button">Cold Storage Rentals</button>
+            </div>
+            <span class="cs-badge cs-badge-sim">DEMO DATA · SYNTHETIC CLEARANCE PRICES</span>
+          </div>
+
+          <div id="mkt-lot-filters" class="cs-row" style="margin-top:0.75rem;padding-top:0.7rem;border-top:1px solid var(--cs-border);gap:0.6rem;flex-wrap:wrap;">
+            <input id="m-search" class="cs-input" placeholder="Search commodity or lot code (e.g. Mango, CS-1003)" style="width:280px;" />
+            <select id="m-urgency" class="cs-select" style="width:230px;">
+              <option value="at_risk">Near-Expiry &amp; At-Risk Lots</option>
+              <option value="urgent">Urgent Only (HIGH / CRITICAL)</option>
+              <option value="all">All Active Corridor Lots</option>
+            </select>
+            <button id="m-refresh" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Refresh Live Market</button>
+          </div>
+
+          <div id="mkt-storage-filters" class="cs-row" hidden style="margin-top:0.75rem;padding-top:0.7rem;border-top:1px solid var(--cs-border);gap:0.6rem;flex-wrap:wrap;">
             <input id="f-city" class="cs-input" placeholder="Filter by city (e.g. Udupi, Kundapura, Mangaluru)" style="width:240px;" />
             <input id="f-com" class="cs-input" placeholder="Commodity (e.g. Fresh Fish)" style="width:200px;" />
             <input id="f-cap" class="cs-input" type="number" min="0" placeholder="Min Capacity (MT)" style="width:165px;" />
-            <button id="f-apply" class="cs-btn cs-btn-secondary" type="button">Apply Filters</button>
+            <button id="f-apply" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Apply Filters</button>
           </div>
         </section>
 
-        <section id="facilities-grid" class="cs-grid-3"></section>
+        <!-- Tab 1: Near-Expiry / Verge-of-Spoilage Products -->
+        <div id="tab-lots" class="cs-stack" style="gap:1rem;">
+          <section id="mkt-lots-grid" class="cs-grid-3"></section>
 
-        <section class="cs-card">
-          <div class="cs-card-header"><h2 class="cs-card-title">Recent Storage Rental Requests</h2></div>
-          <div id="requests-table" class="cs-table-wrap"></div>
-        </section>
+          <section class="cs-card">
+            <div class="cs-card-header">
+              <div>
+                <h2 class="cs-card-title">Completed &amp; Logged Clearance Transactions</h2>
+                <div style="font-size:0.75rem;color:var(--cs-text-secondary);">Tracks verified early-sale rescues vs late-action losses (never presents AI estimates as realized cash).</div>
+              </div>
+              <span id="mkt-tx-badge" class="cs-badge cs-badge-teal">LIVE OUTCOMES</span>
+            </div>
+            <div id="mkt-tx-table" class="cs-table-wrap"></div>
+          </section>
+        </div>
+
+        <!-- Tab 2: Nearby Buyers Accepting Near-Expiry Lots -->
+        <div id="tab-buyers" hidden class="cs-stack" style="gap:1rem;">
+          <section class="cs-card">
+            <div class="cs-card-header">
+              <div>
+                <h2 class="cs-card-title">Regional Buyers &amp; Processing Units (Near-Expiry Demand)</h2>
+                <div style="font-size:0.75rem;color:var(--cs-text-secondary);">Fictional Coastal Karnataka wholesalers, pulp processors, dairy plants, and campus kitchens demonstrating instant rescue matching.</div>
+              </div>
+              <span class="cs-badge cs-badge-sim">SYNTHETIC BUYERS</span>
+            </div>
+            <div id="mkt-buyers-table" class="cs-table-wrap"></div>
+          </section>
+        </div>
+
+        <!-- Tab 3: Optional Cold Storage Rentals (Preserved from Storage Marketplace) -->
+        <div id="tab-storage" hidden class="cs-stack" style="gap:1rem;">
+          <section id="facilities-grid" class="cs-grid-3"></section>
+          <section class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Recent Storage Rental Requests</h2></div>
+            <div id="requests-table" class="cs-table-wrap"></div>
+          </section>
+        </div>
       </main>
     </div>
     <aside id="intel-panel" class="cs-intel-rail"></aside>

@@ -2,6 +2,7 @@ const env = require('./src/config/env');
 const { connectDb, disconnectDb } = require('./src/config/db');
 const createApp = require('./src/app');
 const { seedDemoData } = require('./src/seed/demoSeeder');
+const { startDemoSimulation, stopDemoSimulation } = require('./src/services/demoSimulationService');
 
 async function startServer() {
   try {
@@ -9,8 +10,12 @@ async function startServer() {
     if (process.env.SEED_DEMO_ON_START !== 'false') {
       const seedInfo = await seedDemoData();
       if (seedInfo.seeded) {
-        console.log('[Seed] Loaded demonstration shipments (Tomato, Fresh Fish, Chilled Milk) and Cold Storage facilities.');
+        console.log('[Seed] Loaded demonstration shipments (5 stable/recovered + 2 risk examples) and Cold Storage facilities.');
       }
+    }
+    if (process.env.AUTO_START_DEMO_SIM !== 'false') {
+      startDemoSimulation(Number(process.env.DEMO_SIM_SPEED) || 1);
+      console.log('[DemoSim] Natural live telemetry & GPS simulation started automatically.');
     }
   } catch (err) {
     console.error(`[DB] Initial MongoDB startup failed: ${err.message}`);
@@ -27,6 +32,7 @@ async function startServer() {
 
   const shutdown = async (signal) => {
     console.log(`\n[API] Received ${signal}, shutting down gracefully...`);
+    stopDemoSimulation();
     server.close(async () => {
       await disconnectDb();
       process.exit(0);

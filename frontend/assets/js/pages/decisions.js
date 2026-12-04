@@ -62,8 +62,18 @@ async function analyzeSelected(refresh = false) {
 
 async function refreshAll(refreshAi = false) {
   try {
-    await loadDashboardAndSelect();
+    const [, simRes] = await Promise.all([
+      loadDashboardAndSelect(),
+      apiRequest('/api/demo/status').catch(() => null)
+    ]);
     await analyzeSelected(refreshAi);
+    const tickerEl = document.getElementById('dec-sim-ticker');
+    if (tickerEl && simRes?.data) {
+      const st = simRes.data;
+      tickerEl.textContent = st.running && !st.paused
+        ? `Natural Live Sim Active · Tick #${st.tickCount}`
+        : `Sim Paused · Tick #${st.tickCount}`;
+    }
   } catch (err) {
     showAlert(alertEl, `Unable to load Decision Intelligence API (${err.message}).`, 'warn');
   }
@@ -295,19 +305,34 @@ function renderRescueMap(a, allBuyers) {
 }
 
 function renderOutcomesTable(outcomes, summary) {
+  const goodCount = outcomes.filter((o) => String(o.actualActionTaken || '').startsWith('GOOD RESULT')).length;
+  const badCount = outcomes.filter((o) => String(o.actualActionTaken || '').startsWith('BAD EXAMPLE')).length;
+  const breakdownLabel = goodCount || badCount ? ` (${goodCount} Good · ${badCount} Bad Examples)` : '';
+
   document.getElementById('dec-outcome-summary-badge').textContent =
-    `${summary?.trackedCount || 0} Verified Actuals · Est Avoided ₹${(summary?.totalEstimatedLossAvoidedInr || 0).toLocaleString()} vs Actual ₹${(summary?.totalActualLossAvoidedInr || 0).toLocaleString()}`;
+    `${summary?.trackedCount || 0} Tracked${breakdownLabel} · Est Avoided ₹${(summary?.totalEstimatedLossAvoidedInr || 0).toLocaleString()} vs Actual ₹${(summary?.totalActualLossAvoidedInr || 0).toLocaleString()}`;
 
   document.getElementById('dec-outcomes-table').innerHTML = outcomes.length
     ? `<table class="cs-table" style="font-size:0.77rem;">
-        <thead><tr><th>Shipment</th><th>Recommended &rarr; Approved</th><th>Status</th><th>Est. Recovery</th><th>Reported Actual Recovery</th><th>Action</th></tr></thead>
+        <thead><tr><th>Shipment</th><th>Outcome Type &amp; Action</th><th>Status</th><th>Est. Recovery</th><th>Reported Actual Recovery</th><th>Action</th></tr></thead>
         <tbody>
           ${outcomes
-            .map(
-              (o) => `
+            .map((o) => {
+              const actualStr = String(o.actualActionTaken || '');
+              const isBad = actualStr.startsWith('BAD EXAMPLE') || Boolean(o.foodSafetyFlagged);
+              const isGood = actualStr.startsWith('GOOD RESULT');
+              const outcomeTag = isBad
+                ? '<span class="cs-badge cs-badge-danger" style="font-size:0.64rem;">LOSS EXAMPLE</span>'
+                : isGood
+                  ? '<span class="cs-badge cs-badge-ok" style="font-size:0.64rem;">GOOD OUTCOME</span>'
+                  : '';
+              return `
             <tr>
               <td><span class="cs-code-pill">${escapeHtml(o.shipmentCode)}</span> ${escapeHtml(o.commodityName)}</td>
-              <td>${escapeHtml(o.recommendedAction)} &rarr; <strong>${escapeHtml(o.userApprovedAction || 'REJECTED')}</strong></td>
+              <td>
+                <div class="cs-row" style="gap:0.35rem;flex-wrap:wrap;">${outcomeTag} <span>${escapeHtml(o.recommendedAction)} &rarr; <strong>${escapeHtml(o.userApprovedAction || 'REJECTED')}</strong></span></div>
+                ${actualStr ? `<div style="font-size:0.71rem;color:var(--cs-text-secondary);margin-top:0.2rem;">${escapeHtml(actualStr)}</div>` : ''}
+              </td>
               <td>${statusBadge(o.decisionStatus)}</td>
               <td>₹${(o.estimatedRecoveryInr || 0).toLocaleString()}</td>
               <td>${o.actualNetRecoveryInr !== null && o.actualNetRecoveryInr !== undefined ? `<strong>₹${o.actualNetRecoveryInr.toLocaleString()}</strong> (${o.quantityRecovered} recovered, ${o.quantityDiscarded} discarded)` : 'Pending execution'}</td>
@@ -318,8 +343,8 @@ function renderOutcomesTable(outcomes, summary) {
                     : '—'
                 }
               </td>
-            </tr>`
-            )
+            </tr>`;
+            })
             .join('')}
         </tbody>
       </table>`
@@ -374,22 +399,9 @@ function renderOutcomesTable(outcomes, summary) {
   });
 }
 
-document.querySelectorAll('.sim-ctrl-btn').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const code = selectEl.value || 'CS-1001';
-    const ev = btn.dataset.ev;
-    await apiRequest('/api/demo/step', {
-      method: 'POST',
-      body: JSON.stringify({ injectEvent: ev, shipmentCode: code })
-    });
-    showAlert(alertEl, `[DEMO DATA] Simulated '${ev}' on ${code}. Re-evaluating AI, Data Quality & Decision Matrix.`, ev === 'normal' ? 'ok' : 'warn');
-    await refreshAll(true);
-  });
-});
-
 document.getElementById('dec-reset-btn').addEventListener('click', async () => {
   await apiRequest('/api/demo/reset', { method: 'POST' });
-  showAlert(alertEl, 'Demo dataset reset to clean baseline.', 'ok');
+  showAlert(alertEl, 'Demo dataset reset to natural baseline (5 good results + 2 risk examples).', 'ok');
   await refreshAll();
 });
 

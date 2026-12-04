@@ -7,6 +7,7 @@ const { User } = require('../src/models/User');
 const { Shipment } = require('../src/models/Shipment');
 const { CommodityProfile } = require('../src/models/CommodityProfile');
 const { DemoBuyer } = require('../src/models/DemoBuyer');
+const { DecisionOutcome } = require('../src/models/DecisionOutcome');
 const { RescueOffer } = require('../src/models/RescueOffer');
 const { SensorReading } = require('../src/models/SensorReading');
 const { seedDemoData } = require('../src/seed/demoSeeder');
@@ -27,7 +28,7 @@ describe('Realistic Demo Data & Live Simulation Engine', () => {
 
     const seedRes = await seedDemoData();
     expect(seedRes.seeded).toBe(true);
-    expect(seedRes.shipments).toBe(6);
+    expect(seedRes.shipments).toBe(7);
     expect(seedRes.buyers).toBeGreaterThanOrEqual(15);
 
     // Create a REAL non-demo user and non-demo shipment to verify strict demo isolation
@@ -69,7 +70,7 @@ describe('Realistic Demo Data & Live Simulation Engine', () => {
     if (mongoServer) await mongoServer.stop();
   });
 
-  test('Demo seed creates all 6 scenarios and 15+ fictional buyers marked isDemoData=true', async () => {
+  test('Demo seed creates all 7 scenarios (5 healthy/recovered + 2 risk) and 5 good / 2 bad outcomes marked isDemoData=true', async () => {
     const shipments = await Shipment.find({ isDemoData: true }).sort({ shipmentCode: 1 });
     expect(shipments.map((s) => s.shipmentCode)).toEqual([
       'CS-1001',
@@ -77,11 +78,18 @@ describe('Realistic Demo Data & Live Simulation Engine', () => {
       'CS-1003',
       'CS-1004',
       'CS-1005',
-      'CS-1006'
+      'CS-1006',
+      'CS-1007'
     ]);
     expect(shipments.find((s) => s.shipmentCode === 'CS-1004').monitoringMode).toBe('sensorless');
     expect(shipments.find((s) => s.shipmentCode === 'CS-1005').status).toBe('rescued_demo');
     expect(shipments.find((s) => s.shipmentCode === 'CS-1006').status).toBe('storage_requested');
+    expect(shipments.find((s) => s.shipmentCode === 'CS-1007').currentRiskLevel).toBe('LOW');
+
+    const outcomes = await DecisionOutcome.find({ isDemoData: true });
+    expect(outcomes.length).toBe(7);
+    expect(outcomes.filter((o) => String(o.actualActionTaken).startsWith('GOOD RESULT')).length).toBe(5);
+    expect(outcomes.filter((o) => String(o.actualActionTaken).startsWith('BAD EXAMPLE')).length).toBe(2);
 
     const buyers = await DemoBuyer.find({ isDemoData: true });
     expect(buyers.length).toBeGreaterThanOrEqual(15);
@@ -181,19 +189,19 @@ describe('Realistic Demo Data & Live Simulation Engine', () => {
     expect(dashRes.body.data.charts.readings.length).toBeGreaterThan(0);
   });
 
-  test('Demo reset restores all 6 scenarios while preserving real users and real shipments', async () => {
+  test('Demo reset restores all 7 scenarios while preserving real users and real shipments', async () => {
     const genRes = await request(app)
       .post('/api/demo/scenario')
       .send({ commodityName: 'Tomato', excursionMode: true });
     expect(genRes.statusCode).toBe(201);
-    expect(await Shipment.countDocuments({ isDemoData: true })).toBe(7);
+    expect(await Shipment.countDocuments({ isDemoData: true })).toBe(8);
 
     const resetRes = await request(app).post('/api/demo/reset');
     expect(resetRes.statusCode).toBe(200);
     expect(resetRes.body.data.reset).toBe(true);
 
-    // Back to exact 6 demo scenarios
-    expect(await Shipment.countDocuments({ isDemoData: true })).toBe(6);
+    // Back to exact 7 demo scenarios
+    expect(await Shipment.countDocuments({ isDemoData: true })).toBe(7);
 
     // Real user and real shipment must remain untouched!
     const realUserStillThere = await User.findById(realUser._id);

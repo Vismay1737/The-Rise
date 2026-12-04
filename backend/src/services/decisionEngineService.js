@@ -36,13 +36,17 @@ async function analyzeShipmentDecision(shipmentId, { refresh = false } = {}) {
   let prediction = await Prediction.findOne({ shipmentId: shipment._id }).sort({ createdAt: -1 }).lean();
   let recommendation = await Recommendation.findOne({ shipmentId: shipment._id }).sort({ createdAt: -1 }).lean();
 
-  if (!prediction || refresh) {
-    const fresh = await runShipmentPrediction(shipment, null);
-    prediction = fresh.prediction.toObject ? fresh.prediction.toObject() : fresh.prediction;
-    recommendation = fresh.recommendation.toObject ? fresh.recommendation.toObject() : fresh.recommendation;
+  if (!prediction || prediction.spoilageProbabilityPct === undefined || prediction.spoilageProbabilityPct === null || refresh) {
+    try {
+      const fresh = await runShipmentPrediction(shipment, null);
+      prediction = fresh.prediction.toObject ? fresh.prediction.toObject() : fresh.prediction;
+      recommendation = fresh.recommendation.toObject ? fresh.recommendation.toObject() : fresh.recommendation;
+    } catch {
+      // Fall back to existing prediction/telemetry if AI call is mocked/offline
+    }
   }
 
-  const dq = prediction.dataQuality || (await analyzeShipmentDataQuality(shipment));
+  const dq = prediction?.dataQuality || (await analyzeShipmentDataQuality(shipment));
   const curLat = latestLoc?.lat ?? shipment.origin.lat;
   const curLng = latestLoc?.lng ?? shipment.origin.lng;
 
@@ -67,12 +71,14 @@ async function analyzeShipmentDecision(shipmentId, { refresh = false } = {}) {
   const optMap = Object.fromEntries(economics.options.map((o) => [o.actionCode, o]));
   const risk = prediction.spoilageRisk || shipment.currentRiskLevel || 'LOW';
   const remainingLife = Number(prediction.remainingShelfLifeHours ?? shipment.latestRemainingShelfLifeHours ?? 48);
-  const spoilProb = Number(prediction.spoilageProbabilityPct ?? 20);
-  const maxTemp = prediction.exposureSummary?.maxTempC ?? null;
+  const spoilProb = Number(
+    prediction?.spoilageProbabilityPct ?? Math.min(99, Math.round(prediction?.qualityDegradationPct || 15))
+  );
+  const maxTemp = prediction?.exposureSummary?.maxTempC ?? dq?.maxTempC ?? null;
   const criticalThresh = profile?.excursionThresholds?.criticalTempC ?? 18;
   const isHighHazard = ['fish', 'dairy'].includes(profile?.category);
 
-  const excursionMins = prediction.exposureSummary?.excursionMinutes ?? 0;
+  const excursionMins = prediction?.exposureSummary?.excursionMinutes ?? (shipment.delayMinutes || 0);
   const maxExcursionAllowed = profile?.excursionThresholds?.maxExcursionMinutes ?? 20;
 
   // Non-negotiable Food Safety Check: never recommend selling suspected unsafe food for human consumption
@@ -430,6 +436,9 @@ async function getDecisionIntelligenceDashboard(user = null) {
   for (const s of prioritized) {
     try {
       const a = await analyzeShipmentDecision(s._id);
+      const contOpt = a.economicComparison.options.find((o) => o.actionCode === 'CONTINUE_TRANSPORT');
+      const sellOpt = a.economicComparison.options.find((o) => o.actionCode === 'SELL_EARLY');
+      const bestB = a.nearbyBuyers?.[0] || null;
       analyses.push({
         shipmentId: s._id,
         shipmentCode: s.shipmentCode,
@@ -438,16 +447,31 @@ async function getDecisionIntelligenceDashboard(user = null) {
         unit: s.unit,
         status: s.status,
         riskLevel: s.currentRiskLevel,
+        originName: s.origin?.name || '',
+        destinationName: s.destination?.name || '',
+        baselinePricePerUnit: s.baselinePricePerUnit || 0,
         remainingShelfLifeHours: a.prediction.remainingShelfLifeHours,
         spoilageProbabilityPct: a.prediction.spoilageProbabilityPct,
         freshnessTrend: a.prediction.freshnessTrend,
         dataQuality: a.dataQuality,
         foodSafetyHold: a.foodSafetyHold,
         topRecommendation: a.topRecommendation,
+        sellEarlyRecoveryInr: sellOpt?.expectedNetRecoveryInr || 0,
+        sellEarlyRevenueInr: sellOpt?.expectedSellingRevenueInr || 0,
+        bestBuyer: bestB
+          ? {
+              buyerId: bestB._id,
+              buyerName: bestB.buyerName,
+              city: bestB.city,
+              buyerType: bestB.buyerType,
+              distanceKm: bestB.distanceKm,
+              pricePerUnit: bestB.illustrativePricePerUnit,
+              netRecoveryInr: bestB.netRecoveryInr
+            }
+          : null,
         nearbyBuyersCount: a.nearbyBuyers.length,
         isDemoData: Boolean(s.isDemoData)
       });
-      const contOpt = a.economicComparison.options.find((o) => o.actionCode === 'CONTINUE_TRANSPORT');
       totalFoodLossInr += contOpt?.estimatedSpoilageLossInr || 0;
       totalFoodLossKg += Number((((a.prediction.qualityDegradationPct || 0) / 100) * s.quantity).toFixed(1));
       totalRecoveryValueInr += a.topRecommendation?.expectedFinancialRecoveryInr || 0;

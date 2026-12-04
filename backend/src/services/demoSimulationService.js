@@ -269,9 +269,10 @@ async function stepDemoSimulation({ injectEvent = null, shipmentCode = null } = 
       await al.save();
     }
 
-    // Update shelf-life consumption proportional to Q10 multiplier
+    // Update shelf-life consumption proportional to Q10 multiplier (gentle on passive background ticks)
     const mult = Math.pow(profile.q10Factor, Math.max(-2, Math.min(4, (nextT - profile.referenceTempC) / 10)));
-    const dec = Number((0.25 * mult).toFixed(2));
+    const stepScale = injectEvent || shipmentCode ? 0.25 : 0.02;
+    const dec = Number((stepScale * mult).toFixed(2));
     let rem = Math.max(0.5, Number(((shipment.latestRemainingShelfLifeHours ?? profile.baselineShelfLifeHours) - dec).toFixed(1)));
     if (injectEvent === 'critical') {
       rem = Math.min(rem, 8.5);

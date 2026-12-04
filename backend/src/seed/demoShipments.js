@@ -7,6 +7,7 @@ const { ShipmentLocation } = require('../models/ShipmentLocation');
 const { StorageRequest } = require('../models/StorageRequest');
 const { Prediction } = require('../models/Prediction');
 const { Recommendation } = require('../models/Recommendation');
+const { DecisionOutcome } = require('../models/DecisionOutcome');
 const { hashDeviceKey } = require('../middleware/auth');
 const { seedTimelineForShipment, createDemoAlert } = require('./demoAlerts');
 
@@ -30,7 +31,8 @@ async function seedDemoShipments({ users, facilities }) {
     { deviceId: 'ESP32-DEMO-002', name: 'Sim Node CS-1002 (DS18B20+Reed)', hardwareType: 'SIMULATOR' },
     { deviceId: 'ESP32-DEMO-003', name: 'Sim Node CS-1003 (SHT31+GPS)', hardwareType: 'SIMULATOR' },
     { deviceId: 'ESP32-DEMO-005', name: 'Sim Node CS-1005 (SHT31+GPS)', hardwareType: 'SIMULATOR' },
-    { deviceId: 'ESP32-DEMO-006', name: 'Sim Node CS-1006 (DS18B20+GPS)', hardwareType: 'SIMULATOR' }
+    { deviceId: 'ESP32-DEMO-006', name: 'Sim Node CS-1006 (DS18B20+GPS)', hardwareType: 'SIMULATOR' },
+    { deviceId: 'ESP32-DEMO-007', name: 'Sim Node CS-1007 (SHT31+GPS)', hardwareType: 'SIMULATOR' }
   ];
 
   const devices = {};
@@ -121,7 +123,10 @@ async function seedDemoShipments({ users, facilities }) {
     initialShelfLifeHours: 240,
     remainingShelfLifeHours: 218,
     qualityDegradationPct: 9.2,
+    spoilageProbabilityPct: 8,
     spoilageRisk: 'LOW',
+    freshnessTrend: 'STABLE',
+    exposureSummary: { excursionMinutes: 0, meanTempC: 8.0, maxTempC: 8.2 },
     confidence: 'HIGH',
     uncertaintyHours: { lower: 200, upper: 235 },
     mainFactors: ['Conditions within illustrative operating bounds'],
@@ -210,7 +215,10 @@ async function seedDemoShipments({ users, facilities }) {
     initialShelfLifeHours: 72,
     remainingShelfLifeHours: 3.2,
     qualityDegradationPct: 95.5,
+    spoilageProbabilityPct: 92,
     spoilageRisk: 'CRITICAL',
+    freshnessTrend: 'CRITICAL_DROP',
+    exposureSummary: { excursionMinutes: 95, meanTempC: 8.1, maxTempC: 12.0 },
     confidence: 'HIGH',
     uncertaintyHours: { lower: 1.8, upper: 4.6 },
     mainFactors: ['Prolonged critical excursion (12.0°C)', 'Door opened during transit', '95m delay'],
@@ -263,11 +271,11 @@ async function seedDemoShipments({ users, facilities }) {
     status: 'rescue_recommended',
     delayMinutes: 40,
     currentRiskLevel: 'HIGH',
-    latestRemainingShelfLifeHours: 2.0,
+    latestRemainingShelfLifeHours: 3.0,
     rescueEligible: true,
     isDemoData: true,
     demoScenarioTag: 'SCENARIO_3_RESCUE',
-    notes: 'DEMO DATA: Original ETA 4h exceeds 2h remaining quality shelf life; 3 nearby coastal buyers discovered.'
+    notes: 'DEMO DATA: Original ETA 4h exceeds 3h remaining quality shelf life; 3+ nearby coastal buyers discovered.'
   });
   devices['ESP32-DEMO-003'].assignedShipmentId = cs1003._id;
   await devices['ESP32-DEMO-003'].save();
@@ -308,9 +316,12 @@ async function seedDemoShipments({ users, facilities }) {
     dataSource: 'IOT_SIMULATED',
     isDemoData: true,
     initialShelfLifeHours: 288,
-    remainingShelfLifeHours: 2.0,
-    qualityDegradationPct: 99.3,
+    remainingShelfLifeHours: 3.0,
+    qualityDegradationPct: 89.5,
+    spoilageProbabilityPct: 78,
     spoilageRisk: 'HIGH',
+    freshnessTrend: 'ACCELERATED_DECAY',
+    exposureSummary: { excursionMinutes: 40, meanTempC: 13.8, maxTempC: 15.0 },
     confidence: 'MEDIUM',
     uncertaintyHours: { lower: 1.5, upper: 2.6 },
     mainFactors: ['15.0°C exposure exceeds 13°C optimal max', 'Original ETA (4h) > remaining quality window (2h)'],
@@ -406,7 +417,10 @@ async function seedDemoShipments({ users, facilities }) {
     initialShelfLifeHours: 336,
     remainingShelfLifeHours: 42.0,
     qualityDegradationPct: 16.4,
+    spoilageProbabilityPct: 24,
     spoilageRisk: 'MODERATE',
+    freshnessTrend: 'GRADUAL_DECLINE',
+    exposureSummary: { excursionMinutes: 0, meanTempC: 17.8, maxTempC: 19.1 },
     confidence: 'LOW',
     uncertaintyHours: { lower: 28.0, upper: 56.0 },
     mainFactors: ['External ambient 33.9°C (estimated cargo exposure ~19.1°C)', '55m traffic delay', 'No direct internal sensor'],
@@ -593,6 +607,277 @@ async function seedDemoShipments({ users, facilities }) {
     ]
   });
 
+  // SCENARIO 7: ON-TIME STABLE DELIVERY (CS-1007, Tomatoes, 650 kg, 8.4C, 86%, LOW, IN TRANSIT)
+  const cs1007 = await Shipment.create({
+    shipmentCode: 'CS-1007',
+    commodityProfileId: tomatoP._id,
+    commodityName: 'Tomato',
+    variety: tomatoP.variety,
+    quantity: 650,
+    unit: 'kg',
+    origin: { name: 'Udupi Horticulture Co-op (Demo)', lat: 13.3409, lng: 74.7421 },
+    destination: { name: 'Hubballi Wholesale Agro Hub (Demo)', lat: 15.3647, lng: 75.124 },
+    dispatchAt: minsAgo(75),
+    expectedArrivalAt: hrsAhead(4.5),
+    farmerId: farmer._id,
+    transporterId: transporter._id,
+    monitoringMode: 'iot',
+    deviceId: devices['ESP32-DEMO-007']._id,
+    storageConfig: { targetTempC: 8.5, targetHumidityPct: 86, coolingUnitType: 'Refrigerated Truck' },
+    baselinePricePerUnit: 26,
+    currency: 'INR',
+    status: 'in_transit',
+    delayMinutes: 0,
+    currentRiskLevel: 'LOW',
+    latestRemainingShelfLifeHours: 210,
+    isDemoData: true,
+    demoScenarioTag: 'SCENARIO_7_HEALTHY_CORRIDOR',
+    notes: 'DEMO DATA: Pre-cooled tomato corridor lot maintaining steady 8.4°C with zero thermal drift.'
+  });
+  devices['ESP32-DEMO-007'].assignedShipmentId = cs1007._id;
+  await devices['ESP32-DEMO-007'].save();
+
+  for (const [idx, pt] of [
+    { m: 70, t: 8.5, rh: 86, lat: 13.48, lng: 74.76 },
+    { m: 45, t: 8.3, rh: 87, lat: 13.79, lng: 74.82 },
+    { m: 20, t: 8.4, rh: 86, lat: 14.12, lng: 74.89 },
+    { m: 6, t: 8.4, rh: 86, lat: 14.35, lng: 74.94 }
+  ].entries()) {
+    await SensorReading.create({
+      shipmentId: cs1007._id,
+      deviceId: devices['ESP32-DEMO-007']._id,
+      temperatureC: pt.t,
+      humidityPct: pt.rh,
+      doorOpen: false,
+      batteryPct: 98 - idx,
+      recordedAt: minsAgo(pt.m),
+      dataSource: 'IOT_SIMULATED',
+      sensorType: 'ESP32_SHT31',
+      isDemoData: true
+    });
+    await ShipmentLocation.create({
+      shipmentId: cs1007._id,
+      lat: pt.lat,
+      lng: pt.lng,
+      speedKmh: 52,
+      locationSource: 'GPS_SIMULATED',
+      isDemoData: true,
+      recordedAt: minsAgo(pt.m)
+    });
+  }
+
+  await Prediction.create({
+    shipmentId: cs1007._id,
+    commodityName: 'Tomato',
+    modelType: 'Physics-based (Q10 + Arrhenius · DEMO)',
+    dataSource: 'IOT_SIMULATED',
+    isDemoData: true,
+    initialShelfLifeHours: 240,
+    remainingShelfLifeHours: 210,
+    qualityDegradationPct: 12.5,
+    spoilageProbabilityPct: 9,
+    spoilageRisk: 'LOW',
+    freshnessTrend: 'STABLE',
+    exposureSummary: { excursionMinutes: 0, meanTempC: 8.4, maxTempC: 8.5 },
+    confidence: 'HIGH',
+    uncertaintyHours: { lower: 194, upper: 226 },
+    mainFactors: ['Consistent 8.4°C cooling performance', 'Zero transit delay'],
+    recommendedAction: 'Continue transport to Hubballi Cold Hub under current setpoint.'
+  });
+
+  await seedTimelineForShipment({
+    shipment: cs1007,
+    actor: farmer,
+    events: [
+      { eventType: 'SHIPMENT_CREATED', timestamp: minsAgo(75), data: { commodity: 'Tomato', qtyKg: 650 } },
+      { eventType: 'TEMPERATURE_STABLE', timestamp: minsAgo(20), provenance: 'IOT_SIMULATED', data: { tempC: 8.4 } }
+    ]
+  });
+
+  // NATURAL OUTCOME DATASET (DEMO DATA): 5 Good Results + 2 Bad Spoilage/Loss Examples
+  const seedOutcomes = [
+    {
+      shipment: cs1001,
+      recommendedAction: 'CONTINUE_TRANSPORT',
+      userApprovedAction: 'CONTINUE_TRANSPORT',
+      actualActionTaken: 'GOOD RESULT: Maintained 8.0°C corridor cooling to Mangaluru Yard.',
+      quantityOriginal: 500,
+      quantityRecovered: 495,
+      quantityDiscarded: 5,
+      estimatedRecoveryInr: 11100,
+      estimatedLossAvoidedInr: 1100,
+      estimatedOperationalCostInr: 950,
+      actualSellingPricePerUnit: 25,
+      actualOperationalExpensesInr: 925,
+      actualNetRecoveryInr: 11450,
+      actualLossAvoidedInr: 1350,
+      selectedTargetName: 'Mangaluru Central Yard (Demo)',
+      confidenceScore: 91,
+      foodSafetyFlagged: false,
+      notes: 'DEMO GOOD OUTCOME #1: Stable IoT telemetry preserved 99% of Tomato cargo.',
+      minutesAgo: 28
+    },
+    {
+      shipment: cs1004,
+      recommendedAction: 'REQUEST_MANUAL_QUALITY_INSPECTION',
+      userApprovedAction: 'REQUEST_MANUAL_QUALITY_INSPECTION',
+      actualActionTaken: 'GOOD RESULT: Probe check at Manipal confirmed 15.2°C pulp temp; continued transport.',
+      quantityOriginal: 900,
+      quantityRecovered: 885,
+      quantityDiscarded: 15,
+      estimatedRecoveryInr: 24800,
+      estimatedLossAvoidedInr: 4200,
+      estimatedOperationalCostInr: 1200,
+      actualSellingPricePerUnit: 30,
+      actualOperationalExpensesInr: 1130,
+      actualNetRecoveryInr: 25420,
+      actualLossAvoidedInr: 4650,
+      selectedTargetName: 'Manipal QA Checkpoint (Demo)',
+      confidenceScore: 76,
+      foodSafetyFlagged: false,
+      notes: 'DEMO GOOD OUTCOME #2: Sensorless Banana batch verified healthy on inspection (98.3% recovered).',
+      minutesAgo: 24
+    },
+    {
+      shipment: cs1005,
+      recommendedAction: 'FIND_NEARBY_BUYERS',
+      userApprovedAction: 'FIND_NEARBY_BUYERS',
+      actualActionTaken: 'GOOD RESULT: Early diversion to Green Basket Wholesale rescued Leafy Vegetables.',
+      quantityOriginal: 250,
+      quantityRecovered: 238,
+      quantityDiscarded: 12,
+      estimatedRecoveryInr: 5200,
+      estimatedLossAvoidedInr: 3400,
+      estimatedOperationalCostInr: 420,
+      actualSellingPricePerUnit: 23,
+      actualOperationalExpensesInr: 394,
+      actualNetRecoveryInr: 5080,
+      actualLossAvoidedInr: 3280,
+      selectedTargetName: 'Green Basket Wholesale (Demo)',
+      confidenceScore: 86,
+      foodSafetyFlagged: false,
+      notes: 'DEMO GOOD OUTCOME #3: Prompt diversion cut transport time by 2h and saved 95.2% harvest value.',
+      minutesAgo: 19
+    },
+    {
+      shipment: cs1006,
+      recommendedAction: 'MOVE_TO_COLD_STORAGE',
+      userApprovedAction: 'MOVE_TO_COLD_STORAGE',
+      actualActionTaken: 'GOOD RESULT: Allocated Udupi-Manipal Chill Vault before milk exceeded 6°C.',
+      quantityOriginal: 1200,
+      quantityRecovered: 1190,
+      quantityDiscarded: 10,
+      estimatedRecoveryInr: 54200,
+      estimatedLossAvoidedInr: 16800,
+      estimatedOperationalCostInr: 2100,
+      actualSellingPricePerUnit: 48,
+      actualOperationalExpensesInr: 2020,
+      actualNetRecoveryInr: 55100,
+      actualLossAvoidedInr: 17500,
+      selectedTargetName: 'Udupi-Manipal Dairy & Agro Chill Vault (Demo)',
+      confidenceScore: 88,
+      foodSafetyFlagged: false,
+      notes: 'DEMO GOOD OUTCOME #4: Pre-emptive vault staging preserved 99.2% of Pasteurized Milk volume.',
+      minutesAgo: 14
+    },
+    {
+      shipment: cs1007,
+      recommendedAction: 'CONTINUE_TRANSPORT',
+      userApprovedAction: 'CONTINUE_TRANSPORT',
+      actualActionTaken: 'GOOD RESULT: Zero-delay reefer corridor maintained 8.4°C to Hubballi.',
+      quantityOriginal: 650,
+      quantityRecovered: 646,
+      quantityDiscarded: 4,
+      estimatedRecoveryInr: 15100,
+      estimatedLossAvoidedInr: 950,
+      estimatedOperationalCostInr: 1350,
+      actualSellingPricePerUnit: 26,
+      actualOperationalExpensesInr: 1316,
+      actualNetRecoveryInr: 15480,
+      actualLossAvoidedInr: 1120,
+      selectedTargetName: 'Hubballi Wholesale Agro Hub (Demo)',
+      confidenceScore: 93,
+      foodSafetyFlagged: false,
+      notes: 'DEMO GOOD OUTCOME #5: Optimal pre-cooling and route timing achieved 99.4% recovery.',
+      minutesAgo: 10
+    },
+    {
+      shipment: cs1002,
+      recommendedAction: 'REQUEST_MANUAL_QUALITY_INSPECTION',
+      userApprovedAction: 'REQUEST_MANUAL_QUALITY_INSPECTION',
+      actualActionTaken: 'BAD EXAMPLE: 12.0°C door-open excursion forced food-safety hold & byproduct diversion.',
+      quantityOriginal: 300,
+      quantityRecovered: 95,
+      quantityDiscarded: 205,
+      estimatedRecoveryInr: 9000,
+      estimatedLossAvoidedInr: 4500,
+      estimatedOperationalCostInr: 1450,
+      actualSellingPricePerUnit: 60,
+      actualOperationalExpensesInr: 1450,
+      actualNetRecoveryInr: 4250,
+      actualLossAvoidedInr: 1800,
+      selectedTargetName: 'Mandatory QA Hold / Non-Food Disposition (Demo)',
+      confidenceScore: 84,
+      foodSafetyFlagged: true,
+      notes: 'DEMO BAD EXAMPLE #1 (Critical Spoilage): Door left unlatched spiked fish cargo to 12°C; 68% condemned.',
+      minutesAgo: 6
+    },
+    {
+      shipment: cs1003,
+      recommendedAction: 'FIND_NEARBY_BUYERS',
+      userApprovedAction: 'SELL_EARLY',
+      actualActionTaken: 'BAD EXAMPLE: Delayed rescue approval caused distress markdown sale at 15.0°C.',
+      quantityOriginal: 750,
+      quantityRecovered: 480,
+      quantityDiscarded: 270,
+      estimatedRecoveryInr: 31500,
+      estimatedLossAvoidedInr: 18500,
+      estimatedOperationalCostInr: 2200,
+      actualSellingPricePerUnit: 46,
+      actualOperationalExpensesInr: 2480,
+      actualNetRecoveryInr: 19600,
+      actualLossAvoidedInr: 8900,
+      selectedTargetName: 'Mangaluru Distress Clearance Buyer (Demo)',
+      confidenceScore: 79,
+      foodSafetyFlagged: false,
+      notes: 'DEMO BAD EXAMPLE #2 (Delayed Action Loss): Late response during 40m highway delay led to 36% spoilage discard.',
+      minutesAgo: 3
+    }
+  ];
+
+  for (const item of seedOutcomes) {
+    const ts = minsAgo(item.minutesAgo);
+    await DecisionOutcome.create({
+      shipmentId: item.shipment._id,
+      shipmentCode: item.shipment.shipmentCode,
+      commodityName: item.shipment.commodityName,
+      recommendedAction: item.recommendedAction,
+      userApprovedAction: item.userApprovedAction,
+      decisionStatus: 'OUTCOME_LOGGED',
+      actualActionTaken: item.actualActionTaken,
+      quantityOriginal: item.quantityOriginal,
+      quantityRecovered: item.quantityRecovered,
+      quantityDiscarded: item.quantityDiscarded,
+      estimatedRecoveryInr: item.estimatedRecoveryInr,
+      estimatedLossAvoidedInr: item.estimatedLossAvoidedInr,
+      estimatedOperationalCostInr: item.estimatedOperationalCostInr,
+      actualSellingPricePerUnit: item.actualSellingPricePerUnit,
+      actualOperationalExpensesInr: item.actualOperationalExpensesInr,
+      actualNetRecoveryInr: item.actualNetRecoveryInr,
+      actualLossAvoidedInr: item.actualLossAvoidedInr,
+      selectedTargetName: item.selectedTargetName,
+      confidenceScore: item.confidenceScore,
+      foodSafetyFlagged: item.foodSafetyFlagged,
+      approvedBy: farmer._id,
+      approvedAt: new Date(ts.getTime() - 120000),
+      outcomeRecordedBy: farmer._id,
+      outcomeRecordedAt: ts,
+      notes: item.notes,
+      isDemoData: true,
+      isSimulatedEstimateOnly: true
+    });
+  }
+
   return {
     shipmentsByCode: {
       'CS-1001': cs1001,
@@ -600,7 +885,8 @@ async function seedDemoShipments({ users, facilities }) {
       'CS-1003': cs1003,
       'CS-1004': cs1004,
       'CS-1005': cs1005,
-      'CS-1006': cs1006
+      'CS-1006': cs1006,
+      'CS-1007': cs1007
     },
     demoDeviceKey
   };

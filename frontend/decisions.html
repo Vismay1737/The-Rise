@@ -17,7 +17,7 @@
       <main class="cs-main-content">
         <div id="dec-alert" class="cs-alert" hidden></div>
 
-        <!-- Toolbar: Shipment Selection, Auto-Refresh & Hackathon Scenario Simulator -->
+        <!-- Toolbar: Shipment Selection, Natural Live Simulation & Auto-Refresh -->
         <section class="cs-card" style="padding:0.9rem 1.1rem;">
           <div class="cs-row" style="justify-content:space-between;gap:0.75rem;">
             <div class="cs-row" style="gap:0.6rem;">
@@ -28,21 +28,16 @@
                 <input id="dec-auto-toggle" type="checkbox" checked /> Live Auto-Refresh (10s)
               </label>
             </div>
-            <span id="dec-mode-badge" class="cs-badge cs-badge-sim">DEMO DATA WORKFLOW</span>
+            <span id="dec-mode-badge" class="cs-badge cs-badge-sim">DEMO DATA · NATURAL LIVE STREAM</span>
           </div>
 
           <div style="margin-top:0.75rem;padding-top:0.7rem;border-top:1px solid var(--cs-border);">
-            <div class="cs-row" style="justify-content:space-between;">
-              <span style="font-size:0.75rem;color:var(--cs-text-secondary);font-weight:600;">Hackathon Scenario Simulator (DEMO DATA · Selected Shipment):</span>
-              <div class="cs-row" style="gap:0.35rem;">
-                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="normal" type="button">Normal Transport</button>
-                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="excursion" type="button">Temp Rise</button>
-                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="delay" type="button">Delivery Delay (+90m)</button>
-                <button class="cs-btn cs-btn-danger cs-btn-sm sim-ctrl-btn" data-ev="critical" type="button">Critical Risk</button>
-                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="gps_loss" type="button">GPS Loss</button>
-                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="sensor_failure" type="button">Sensor Failure</button>
-                <button id="dec-reset-btn" class="cs-btn cs-btn-ghost cs-btn-sm" type="button">Reset Demo</button>
+            <div class="cs-row" style="justify-content:space-between;gap:0.6rem;">
+              <div class="cs-row" style="gap:0.5rem;">
+                <span class="cs-badge cs-badge-ok" id="dec-sim-ticker">Natural Live Telemetry Active</span>
+                <span style="font-size:0.76rem;color:var(--cs-text-secondary);">Continuous background simulation across <strong>7 synthetic shipments</strong> (<strong>5 stable/recovered outcomes</strong> &amp; <strong>2 spoilage-risk examples</strong>).</span>
               </div>
+              <button id="dec-reset-btn" class="cs-btn cs-btn-ghost cs-btn-sm" type="button">Reset Baseline</button>
             </div>
           </div>
         </section>

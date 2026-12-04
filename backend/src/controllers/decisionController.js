@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const { z } = require('zod');
 const { Shipment } = require('../models/Shipment');
-const { DECISION_ACTIONS } = require('../models/DecisionOutcome');
+const { DecisionOutcome, DECISION_ACTIONS } = require('../models/DecisionOutcome');
 const { assertShipmentAccess } = require('../utils/shipmentAccess');
 const {
   analyzeShipmentDecision,
@@ -78,6 +78,19 @@ async function approveDecision(req, res, next) {
 
 async function recordOutcome(req, res, next) {
   try {
+    if (!mongoose.isValidObjectId(req.params.outcomeId)) {
+      return next(new AppError('Invalid outcome ID', 400, 'INVALID_OUTCOME_ID'));
+    }
+    const existingOutcome = await DecisionOutcome.findById(req.params.outcomeId).lean();
+    if (!existingOutcome) {
+      return next(new AppError('Decision outcome record not found', 404, 'OUTCOME_NOT_FOUND'));
+    }
+    const shipment = await Shipment.findById(existingOutcome.shipmentId);
+    if (!shipment) {
+      return next(new AppError('Associated shipment not found', 404, 'SHIPMENT_NOT_FOUND'));
+    }
+    assertShipmentAccess(req.user, shipment);
+
     const data = await recordOutcomeExecution({
       outcomeId: req.params.outcomeId,
       ...req.body,
