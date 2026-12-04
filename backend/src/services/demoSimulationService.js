@@ -7,6 +7,7 @@ const { ShipmentLocation } = require('../models/ShipmentLocation');
 const { DemoBuyer } = require('../models/DemoBuyer');
 const { RescueOffer } = require('../models/RescueOffer');
 const { evaluateReadingAndAlert } = require('./monitoringService');
+const { runShipmentPrediction } = require('./predictionService');
 const { evaluateRescueBuyers } = require('../seed/demoOffers');
 const { appendShipmentEvent } = require('./cryptoRecordService');
 const { seedDemoUsers } = require('../seed/demoUsers');
@@ -120,15 +121,17 @@ function getSimulationStatus() {
 /**
  * Execute one deterministic simulation tick across active isDemoData shipments.
  */
-async function stepDemoSimulation({ injectEvent = null } = {}) {
+async function stepDemoSimulation({ injectEvent = null, shipmentCode = null } = {}) {
   simState.tickCount += 1;
   simState.lastTickAt = new Date().toISOString();
   const tick = simState.tickCount;
 
-  const shipments = await Shipment.find({
+  const shipQuery = {
     isDemoData: true,
     status: { $nin: ['completed', 'cancelled', 'rescued_demo'] }
-  });
+  };
+  if (shipmentCode) shipQuery.shipmentCode = shipmentCode;
+  const shipments = await Shipment.find(shipQuery);
 
   const buyers = await DemoBuyer.find({ isDemoData: true }).lean();
   const updatedCodes = [];
@@ -136,6 +139,14 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
   for (const shipment of shipments) {
     const profile = await CommodityProfile.findById(shipment.commodityProfileId);
     if (!profile) continue;
+
+    if (injectEvent === 'delay') {
+      shipment.delayMinutes = (shipment.delayMinutes || 0) + 90;
+      shipment.status = 'delayed';
+    } else if (injectEvent === 'normal' || injectEvent === 'recovery') {
+      shipment.delayMinutes = 0;
+      if (shipment.status === 'delayed') shipment.status = 'in_transit';
+    }
 
     const latestLoc = await ShipmentLocation.findOne({ shipmentId: shipment._id })
       .sort({ recordedAt: -1 })
@@ -145,7 +156,9 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
     const curLng = latestLoc?.lng ?? shipment.origin.lng;
 
     // Smooth GPS step toward destination unless gps_loss injected
-    const simulateGpsLoss = injectEvent === 'gps_loss' && shipment.shipmentCode === 'CS-1002';
+    const simulateGpsLoss =
+      injectEvent === 'gps_loss' &&
+      (shipmentCode ? shipment.shipmentCode === shipmentCode : shipment.shipmentCode === 'CS-1002');
     let nextLat = curLat;
     let nextLng = curLng;
     if (!simulateGpsLoss) {
@@ -197,10 +210,14 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
     const device = shipment.deviceId ? await IoTDevice.findById(shipment.deviceId) : null;
     if (!device) continue;
 
-    // Optional sensor disconnect event
-    if (injectEvent === 'sensor_disconnect' && shipment.shipmentCode === 'CS-1001') {
+    // Optional sensor disconnect / failure event
+    if (
+      ['sensor_disconnect', 'sensor_failure'].includes(injectEvent) &&
+      (shipmentCode ? shipment.shipmentCode === shipmentCode : shipment.shipmentCode === 'CS-1001')
+    ) {
       device.status = 'offline';
       await device.save();
+      updatedCodes.push(shipment.shipmentCode);
       continue;
     }
 
@@ -213,11 +230,14 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
     let nextT = prevT;
     let doorOpen = false;
 
-    if (injectEvent === 'excursion' || (shipment.shipmentCode === 'CS-1002' && tick % 4 === 2)) {
-      nextT = Number(Math.min(16, prevT + 0.6 + simState.rng() * 0.4).toFixed(2));
-      doorOpen = tick % 4 === 2;
-    } else if (injectEvent === 'recovery' || shipment.shipmentCode === 'CS-1006') {
-      nextT = Number((prevT + (targetT - prevT) * 0.28 + (simState.rng() - 0.5) * 0.2).toFixed(2));
+    if (injectEvent === 'critical') {
+      nextT = Number(Math.max(profile.excursionThresholds.criticalTempC + 1.2, prevT + 3.8).toFixed(2));
+      doorOpen = true;
+    } else if (injectEvent === 'excursion' || (shipment.shipmentCode === 'CS-1002' && tick % 4 === 2)) {
+      nextT = Number(Math.min(24, prevT + 2.4 + simState.rng() * 0.6).toFixed(2));
+      doorOpen = tick % 4 === 2 || injectEvent === 'excursion';
+    } else if (injectEvent === 'recovery' || injectEvent === 'normal' || shipment.shipmentCode === 'CS-1006') {
+      nextT = Number((prevT + (targetT - prevT) * 0.45 + (simState.rng() - 0.5) * 0.2).toFixed(2));
     } else {
       // Gradual realistic drift around target or current trajectory
       const drift = shipment.currentRiskLevel === 'HIGH' ? 0.15 : (targetT - prevT) * 0.25;
@@ -252,13 +272,22 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
     // Update shelf-life consumption proportional to Q10 multiplier
     const mult = Math.pow(profile.q10Factor, Math.max(-2, Math.min(4, (nextT - profile.referenceTempC) / 10)));
     const dec = Number((0.25 * mult).toFixed(2));
-    const rem = Math.max(0.5, Number(((shipment.latestRemainingShelfLifeHours ?? profile.baselineShelfLifeHours) - dec).toFixed(1)));
+    let rem = Math.max(0.5, Number(((shipment.latestRemainingShelfLifeHours ?? profile.baselineShelfLifeHours) - dec).toFixed(1)));
+    if (injectEvent === 'critical') {
+      rem = Math.min(rem, 8.5);
+      shipment.delayMinutes = Math.max(shipment.delayMinutes || 0, 120);
+      shipment.status = 'rescue_recommended';
+    } else if (injectEvent === 'excursion' && rem > 16) {
+      rem = Number((rem * 0.45).toFixed(1));
+    } else if (injectEvent === 'normal') {
+      rem = Math.max(rem, profile.baselineShelfLifeHours * 0.85);
+    }
     shipment.latestRemainingShelfLifeHours = rem;
 
-    if (nextT >= profile.excursionThresholds.criticalTempC || rem <= 4) {
+    if (nextT >= profile.excursionThresholds.criticalTempC || rem <= 10 || injectEvent === 'critical') {
       shipment.currentRiskLevel = 'CRITICAL';
       shipment.rescueEligible = true;
-    } else if (nextT >= profile.excursionThresholds.warningTempC || rem <= 18) {
+    } else if (nextT >= profile.excursionThresholds.warningTempC || rem <= 24 || (shipment.delayMinutes || 0) >= 90) {
       shipment.currentRiskLevel = 'HIGH';
       shipment.rescueEligible = true;
     } else if (nextT > profile.recommendedTempRange.max + 1.5) {
@@ -267,6 +296,14 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
       shipment.currentRiskLevel = 'LOW';
     }
     await shipment.save();
+
+    if (shipmentCode || injectEvent) {
+      try {
+        await runShipmentPrediction(shipment, null);
+      } catch {
+        // Non-fatal in unit tests where AI service might not be mounted
+      }
+    }
 
     // Auto-discover rescue offers if shipment turns HIGH/CRITICAL and has none yet
     if (shipment.rescueEligible) {
@@ -286,8 +323,10 @@ async function stepDemoSimulation({ injectEvent = null } = {}) {
             estimatedArrivalHours: item.estimatedArrivalHours,
             remainingQualityWindowHours: item.remainingQualityWindowHours,
             illustrativePricePerUnit: item.illustrativePricePerUnit,
+            transportCostInr: item.transportCostInr || 0,
             expectedQualityLossPct: item.expectedQualityLossPct,
             potentialRecoveryValue: item.potentialRecoveryValue,
+            netRecoveryInr: item.netRecoveryInr || item.potentialRecoveryValue,
             estimatedFinancialLossAvoided: item.estimatedFinancialLossAvoided,
             status: 'DISCOVERED',
             isSimulatedTransaction: true,

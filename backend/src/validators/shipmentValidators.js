@@ -70,11 +70,17 @@ const registerDeviceSchema = z.object({
   deviceId: z.string().trim().min(3).max(60),
   name: z.string().trim().min(2).max(100),
   apiKey: z.string().min(12).max(128).optional(),
-  hardwareType: z.enum(['ESP32_DHT22', 'ESP32_DHT22_DS18B20', 'SIMULATOR']).default('ESP32_DHT22'),
+  hardwareType: z
+    .enum(['ESP32_DHT11', 'ESP32_DHT11_GPS_OLED', 'ESP32_DHT22', 'ESP32_DHT22_DS18B20', 'SIMULATOR'])
+    .default('ESP32_DHT11_GPS_OLED'),
   supportsDoorSensor: z.boolean().optional().default(true),
   supportsGps: z.boolean().optional().default(true),
   isSimulatedDevice: z.boolean().optional().default(false),
   assignedShipmentId: z.string().optional().nullable()
+});
+
+const sensorBatchIngestSchema = z.object({
+  readings: z.array(sensorIngestSchema).min(1).max(100)
 });
 
 module.exports = {
@@ -82,5 +88,6 @@ module.exports = {
   updateShipmentSchema,
   locationUpdateSchema,
   sensorIngestSchema,
+  sensorBatchIngestSchema,
   registerDeviceSchema
 };

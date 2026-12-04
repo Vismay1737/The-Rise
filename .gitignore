@@ -24,3 +24,6 @@ Thumbs.db
 coverage/
 .pytest_cache/
 .mongodb-binaries/
+
+.vercel
+.env*

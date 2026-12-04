@@ -150,3 +150,6 @@ async function renderMonitoring() {
 selectEl.addEventListener('change', renderMonitoring);
 document.getElementById('mon-refresh-btn').addEventListener('click', renderMonitoring);
 renderMonitoring();
+setInterval(() => {
+  if (!document.hidden) renderMonitoring();
+}, 10000);

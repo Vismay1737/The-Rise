@@ -44,6 +44,23 @@ class PredictionRequest(BaseModel):
     delayHours: float = Field(ge=0.0, default=0.0)
     readings: list[ReadingPoint] = Field(default_factory=list)
     environmentalEstimates: list[EnvironmentalPoint] = Field(default_factory=list)
+    deviceStatus: Optional[str] = "online"
+    lastLocationAt: Optional[str] = None
+    gpsSignalLost: bool = False
+    nowIso: Optional[str] = None
+
+
+class DataQualityReport(BaseModel):
+    score: float
+    grade: Literal["HIGH", "DEGRADED", "POOR"]
+    issues: list[str] = Field(default_factory=list)
+    staleTelemetry: bool = False
+    gpsDisconnected: bool = False
+    sensorOffline: bool = False
+    hasSpikes: bool = False
+    hasInvalidValues: bool = False
+    latestReadingAgeMinutes: Optional[float] = None
+    recommendManualInspection: bool = False
 
 
 class UncertaintyInterval(BaseModel):
@@ -68,7 +85,9 @@ class ShelfLifeResponse(BaseModel):
     initialShelfLifeHours: float
     remainingShelfLifeHours: float
     qualityDegradationPct: float
+    spoilageProbabilityPct: float
     spoilageRisk: Literal["LOW", "MODERATE", "HIGH", "CRITICAL"]
+    freshnessTrend: Literal["STABLE", "GRADUAL_DECLINE", "ACCELERATED_DECAY", "CRITICAL_DROP"]
     confidence: Literal["LOW", "MEDIUM", "HIGH"]
     uncertaintyHours: UncertaintyInterval
     mainFactors: list[str]
@@ -76,6 +95,7 @@ class ShelfLifeResponse(BaseModel):
     modelType: str
     dataSource: str
     exposureSummary: ExposureSummary
+    dataQuality: Optional[DataQualityReport] = None
     foodSafetyDisclaimer: str
 
 

@@ -3,7 +3,7 @@ const rateLimit = require('express-rate-limit');
 const monitoringController = require('../controllers/monitoringController');
 const { authenticateDevice } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { sensorIngestSchema } = require('../validators/shipmentValidators');
+const { sensorIngestSchema, sensorBatchIngestSchema } = require('../validators/shipmentValidators');
 
 const router = express.Router();
 
@@ -20,6 +20,14 @@ router.post(
   authenticateDevice,
   validate(sensorIngestSchema),
   monitoringController.ingestReading
+);
+
+router.post(
+  '/ingest-batch',
+  ingestLimiter,
+  authenticateDevice,
+  validate(sensorBatchIngestSchema),
+  monitoringController.ingestBatch
 );
 
 module.exports = router;

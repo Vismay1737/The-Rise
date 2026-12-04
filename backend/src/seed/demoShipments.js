@@ -60,7 +60,7 @@ async function seedDemoShipments({ users, facilities }) {
     variety: tomatoP.variety,
     quantity: 500,
     unit: 'kg',
-    origin: { name: 'Puttur Agro Farm (Demo)', lat: 12.7595, lng: 75.2033 },
+    origin: { name: 'Kundapura Agro Farm, Udupi (Demo)', lat: 13.6316, lng: 74.69 },
     destination: { name: 'Mangaluru Central Yard (Demo)', lat: 12.9141, lng: 74.856 },
     dispatchAt: minsAgo(90),
     expectedArrivalAt: hrsAhead(1.5),
@@ -83,11 +83,11 @@ async function seedDemoShipments({ users, facilities }) {
   await devices['ESP32-DEMO-001'].save();
 
   for (const [idx, pt] of [
-    { m: 80, t: 8.2, rh: 85, lat: 12.78, lng: 75.15 },
-    { m: 60, t: 8.0, rh: 85, lat: 12.82, lng: 75.08 },
-    { m: 40, t: 7.9, rh: 86, lat: 12.86, lng: 74.98 },
-    { m: 20, t: 8.1, rh: 85, lat: 12.89, lng: 74.91 },
-    { m: 5, t: 8.0, rh: 85, lat: 12.9, lng: 74.88 }
+    { m: 80, t: 8.2, rh: 85, lat: 13.56, lng: 74.71 },
+    { m: 60, t: 8.0, rh: 85, lat: 13.45, lng: 74.72 },
+    { m: 40, t: 7.9, rh: 86, lat: 13.34, lng: 74.74 },
+    { m: 20, t: 8.1, rh: 85, lat: 13.21, lng: 74.76 },
+    { m: 5, t: 8.0, rh: 85, lat: 13.11, lng: 74.78 }
   ].entries()) {
     await SensorReading.create({
       shipmentId: cs1001._id,

@@ -7,7 +7,8 @@ const SIDEBAR_GROUPS = [
     label: 'Operations',
     items: [
       { icon: 'dashboard', label: 'Dashboard', href: 'dashboard.html' },
-      { icon: 'sparkles', label: 'Live Demo Engine', href: 'demo.html' },
+      { icon: 'sparkles', label: 'Decision Intelligence', href: 'decisions.html' },
+      { icon: 'cpu', label: 'Live Demo Engine', href: 'demo.html' },
       { icon: 'shipments', label: 'Shipments', href: 'shipments.html' },
       { icon: 'monitoring', label: 'Live Monitoring', href: 'monitoring.html' },
       { icon: 'predictions', label: 'AI Predictions', href: 'predictions.html' },

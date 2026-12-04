@@ -1,11 +1,13 @@
 const { CommodityProfile } = require('../models/CommodityProfile');
 const { SensorReading } = require('../models/SensorReading');
 const { EnvironmentalReading } = require('../models/EnvironmentalReading');
+const { ShipmentLocation } = require('../models/ShipmentLocation');
 const { Prediction } = require('../models/Prediction');
 const { Recommendation } = require('../models/Recommendation');
 const { Alert } = require('../models/Alert');
 const { callAiService } = require('./aiClient');
 const { appendShipmentEvent } = require('./cryptoRecordService');
+const { analyzeShipmentDataQuality } = require('./dataQualityService');
 
 function mapCommodityPayload(profile) {
   return {
@@ -54,6 +56,18 @@ function localPhysicsFallback(payload) {
           ? 'MODERATE'
           : 'LOW';
 
+  const spoilageProbabilityPct = Number(
+    Math.min(98, Math.max(3, degradationPct * 0.65 + (maxT >= c.criticalTempC ? 32 : maxT >= c.warningTempC ? 16 : 2))).toFixed(1)
+  );
+  const freshnessTrend =
+    remaining <= 12 || maxT >= c.criticalTempC
+      ? 'CRITICAL_DROP'
+      : maxT >= c.warningTempC
+        ? 'ACCELERATED_DECAY'
+        : degradationPct >= 18
+          ? 'GRADUAL_DECLINE'
+          : 'STABLE';
+
   return {
     shelfLife: {
       shipmentId: payload.shipmentCode,
@@ -61,7 +75,9 @@ function localPhysicsFallback(payload) {
       initialShelfLifeHours: c.baselineShelfLifeHours,
       remainingShelfLifeHours: remaining,
       qualityDegradationPct: degradationPct,
+      spoilageProbabilityPct,
       spoilageRisk: risk,
+      freshnessTrend,
       confidence: payload.monitoringMode === 'iot' ? 'MEDIUM' : 'LOW',
       uncertaintyHours: {
         lower: Math.max(0, Number((remaining * 0.8).toFixed(1))),
@@ -126,9 +142,11 @@ async function runShipmentPrediction(shipment, actor = null) {
     throw new Error('Shipment commodity profile not found');
   }
 
-  const [readings, envReadings] = await Promise.all([
+  const [readings, envReadings, latestLoc, dqReport] = await Promise.all([
     SensorReading.find({ shipmentId: shipment._id }).sort({ recordedAt: 1 }).limit(500).lean(),
-    EnvironmentalReading.find({ shipmentId: shipment._id }).sort({ recordedAt: 1 }).limit(200).lean()
+    EnvironmentalReading.find({ shipmentId: shipment._id }).sort({ recordedAt: 1 }).limit(200).lean(),
+    ShipmentLocation.findOne({ shipmentId: shipment._id }).sort({ recordedAt: -1 }).lean(),
+    analyzeShipmentDataQuality(shipment)
   ]);
 
   let dataSource = 'EXTERNAL_ESTIMATE';
@@ -152,6 +170,10 @@ async function runShipmentPrediction(shipment, actor = null) {
     dataSource,
     elapsedHours: Number(elapsedHours.toFixed(2)),
     delayHours: Number(((shipment.delayMinutes || 0) / 60).toFixed(2)),
+    deviceStatus: dqReport.deviceStatus,
+    lastLocationAt: latestLoc?.recordedAt ? new Date(latestLoc.recordedAt).toISOString() : null,
+    gpsSignalLost: dqReport.gpsDisconnected,
+    nowIso: new Date().toISOString(),
     readings: readings.map((r) => ({
       temperatureC: r.temperatureC,
       humidityPct: r.humidityPct ?? null,
@@ -176,7 +198,7 @@ async function runShipmentPrediction(shipment, actor = null) {
     ]);
   } catch {
     const fb = localPhysicsFallback(aiPayload);
-    shelfLife = fb.shelfLife;
+    shelfLife = { ...fb.shelfLife, dataQuality: dqReport };
     recData = fb.recommendation;
   }
 
@@ -185,15 +207,19 @@ async function runShipmentPrediction(shipment, actor = null) {
     commodityName: profile.name,
     modelType: shelfLife.modelType,
     dataSource: shelfLife.dataSource,
+    isDemoData: Boolean(shipment.isDemoData),
     initialShelfLifeHours: shelfLife.initialShelfLifeHours,
     remainingShelfLifeHours: shelfLife.remainingShelfLifeHours,
     qualityDegradationPct: shelfLife.qualityDegradationPct,
+    spoilageProbabilityPct: shelfLife.spoilageProbabilityPct ?? 25,
     spoilageRisk: shelfLife.spoilageRisk,
+    freshnessTrend: shelfLife.freshnessTrend || 'STABLE',
     confidence: shelfLife.confidence,
     uncertaintyHours: shelfLife.uncertaintyHours,
     mainFactors: shelfLife.mainFactors,
     recommendedAction: shelfLife.recommendedAction,
     exposureSummary: shelfLife.exposureSummary,
+    dataQuality: shelfLife.dataQuality || dqReport,
     foodSafetyDisclaimer: shelfLife.foodSafetyDisclaimer
   });
 

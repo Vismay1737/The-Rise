@@ -170,3 +170,33 @@ def test_route_comparison_and_dynamic_pricing():
     assert price_res.status_code == 200
     assert price_res.json()["isCommercialEstimateOnly"] is True
     assert price_res.json()["estimatedDiscountPct"] > 0
+
+
+def test_data_quality_degrades_confidence_on_spikes_stale_and_offline():
+    bad_payload = {
+        "shipmentCode": "CS-DQ1",
+        "commodity": TOMATO,
+        "monitoringMode": "iot",
+        "dataSource": "IOT_SIMULATED",
+        "deviceStatus": "offline",
+        "gpsSignalLost": True,
+        "nowIso": "2026-12-04T15:00:00Z",
+        "readings": [
+            {"temperatureC": 10.0, "humidityPct": 85, "recordedAt": "2026-12-04T12:00:00Z"},
+            {"temperatureC": 21.0, "humidityPct": 86, "recordedAt": "2026-12-04T12:02:00Z"},
+        ],
+    }
+    res = client.post("/predict/shelf-life", json=bad_payload, headers=_headers())
+    assert res.status_code == 200
+    body = res.json()
+    assert body["confidence"] == "LOW"
+    assert body["spoilageProbabilityPct"] > 0
+    assert body["freshnessTrend"] in ("STABLE", "GRADUAL_DECLINE", "ACCELERATED_DECAY", "CRITICAL_DROP")
+    dq = body["dataQuality"]
+    assert dq["grade"] == "POOR"
+    assert dq["staleTelemetry"] is True
+    assert dq["gpsDisconnected"] is True
+    assert dq["sensorOffline"] is True
+    assert dq["hasSpikes"] is True
+    assert dq["recommendManualInspection"] is True
+

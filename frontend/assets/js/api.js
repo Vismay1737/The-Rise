@@ -1,7 +1,12 @@
-const DEFAULT_API_BASE = 'http://127.0.0.1:5000';
+const IS_LOCAL_HOST = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+const DEFAULT_API_BASE = IS_LOCAL_HOST ? 'http://127.0.0.1:5000' : '';
 
 export function getApiBaseUrl() {
-  return window.COLD_SIGHT_CONFIG?.apiBaseUrl || DEFAULT_API_BASE;
+  return (
+    window.COLD_SIGHT_CONFIG?.apiBaseUrl ||
+    localStorage.getItem('cs_api_base') ||
+    DEFAULT_API_BASE
+  );
 }
 
 export async function apiRequest(path, options = {}) {

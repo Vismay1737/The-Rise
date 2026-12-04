@@ -3,6 +3,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.algorithms.data_quality import evaluate_data_quality
 from app.algorithms.exposure import compute_exposure_summary
 from app.algorithms.intelligence import compare_routes, recommend_dynamic_price
 from app.algorithms.ml_correction import ensure_synthetic_dataset, get_experimental_ml_adjustment
@@ -12,7 +13,11 @@ from app.algorithms.recommendations import (
     build_recommendation,
     compute_uncertainty_and_confidence,
 )
-from app.algorithms.risk_engine import FOOD_SAFETY_DISCLAIMER, classify_spoilage_risk
+from app.algorithms.risk_engine import (
+    FOOD_SAFETY_DISCLAIMER,
+    classify_spoilage_risk,
+    compute_spoilage_probability_and_trend,
+)
 from app.core.config import get_settings
 from app.core.security import verify_service_key
 from app.simulation.demo_scenarios import DEMO_SCENARIOS_META
@@ -110,15 +115,30 @@ async def predict_shelf_life(req: PredictionRequest) -> ShelfLifeResponse:
         remaining = max(0.0, min(physics["initialShelfLifeHours"], round(remaining + ml_adj, 1)))
         model_type = "Physics-based + Experimental Synthetic ML (Unvalidated)"
 
-    risk, _score, factors = classify_spoilage_risk(
+    dq = evaluate_data_quality(
+        req.monitoringMode,
+        req.readings,
+        req.environmentalEstimates,
+        summary,
+        device_status=req.deviceStatus,
+        last_location_at=req.lastLocationAt,
+        gps_signal_lost=req.gpsSignalLost,
+        now_iso=req.nowIso,
+    )
+    risk, score, factors = classify_spoilage_risk(
         req.commodity, remaining, summary, req.delayHours, req.monitoringMode
     )
+    if dq.grade == "POOR":
+        factors.append("Telemetry reliability is POOR; manual inspection advised.")
+    spoilage_prob, freshness_trend = compute_spoilage_probability_and_trend(
+        req.commodity, remaining, physics["qualityDegradationPct"], score, summary
+    )
     confidence, lower, upper = compute_uncertainty_and_confidence(
-        remaining, physics["initialShelfLifeHours"], req.monitoringMode, summary
+        remaining, physics["initialShelfLifeHours"], req.monitoringMode, summary, dq.grade
     )
     cooler_health = analyze_cooler_health(req.commodity, req.readings, req.monitoringMode)
     rec = build_recommendation(
-        risk, remaining, req.monitoringMode, confidence, lower, upper, summary, cooler_health
+        risk, remaining, req.monitoringMode, confidence, lower, upper, summary, cooler_health, dq.grade
     )
 
     return ShelfLifeResponse(
@@ -127,7 +147,9 @@ async def predict_shelf_life(req: PredictionRequest) -> ShelfLifeResponse:
         initialShelfLifeHours=physics["initialShelfLifeHours"],
         remainingShelfLifeHours=remaining,
         qualityDegradationPct=physics["qualityDegradationPct"],
+        spoilageProbabilityPct=spoilage_prob,
         spoilageRisk=risk,
+        freshnessTrend=freshness_trend,
         confidence=confidence,
         uncertaintyHours=UncertaintyInterval(lower=lower, upper=upper),
         mainFactors=factors,
@@ -135,6 +157,7 @@ async def predict_shelf_life(req: PredictionRequest) -> ShelfLifeResponse:
         modelType=model_type,
         dataSource=req.dataSource,
         exposureSummary=summary,
+        dataQuality=dq,
         foodSafetyDisclaimer=FOOD_SAFETY_DISCLAIMER,
     )
 
@@ -175,15 +198,25 @@ async def predict_recommendations(req: PredictionRequest) -> RecommendationRespo
     )
     physics = compute_physics_degradation(req.commodity, segments, summary, req.delayHours)
     remaining = physics["remainingShelfLifeHours"]
+    dq = evaluate_data_quality(
+        req.monitoringMode,
+        req.readings,
+        req.environmentalEstimates,
+        summary,
+        device_status=req.deviceStatus,
+        last_location_at=req.lastLocationAt,
+        gps_signal_lost=req.gpsSignalLost,
+        now_iso=req.nowIso,
+    )
     risk, _score, _factors = classify_spoilage_risk(
         req.commodity, remaining, summary, req.delayHours, req.monitoringMode
     )
     confidence, lower, upper = compute_uncertainty_and_confidence(
-        remaining, physics["initialShelfLifeHours"], req.monitoringMode, summary
+        remaining, physics["initialShelfLifeHours"], req.monitoringMode, summary, dq.grade
     )
     cooler_health = analyze_cooler_health(req.commodity, req.readings, req.monitoringMode)
     rec = build_recommendation(
-        risk, remaining, req.monitoringMode, confidence, lower, upper, summary, cooler_health
+        risk, remaining, req.monitoringMode, confidence, lower, upper, summary, cooler_health, dq.grade
     )
     return RecommendationResponse(**rec)
 

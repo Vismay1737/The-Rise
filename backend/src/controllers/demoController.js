@@ -53,7 +53,10 @@ async function resetDemo(_req, res, next) {
 
 async function stepDemo(req, res, next) {
   try {
-    const result = await stepDemoSimulation({ injectEvent: req.body?.injectEvent || null });
+    const result = await stepDemoSimulation({
+      injectEvent: req.body?.injectEvent || null,
+      shipmentCode: req.body?.shipmentCode || null
+    });
     return res.json({ success: true, data: result });
   } catch (err) {
     return next(err);

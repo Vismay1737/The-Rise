@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Intelligence &amp; Economic Optimizer — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/vendor/maplibre-gl/maplibre-gl.css" />
+</head>
+<body>
+  <div class="cs-app-layout">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="dec-alert" class="cs-alert" hidden></div>
+
+        <!-- Toolbar: Shipment Selection, Auto-Refresh & Hackathon Scenario Simulator -->
+        <section class="cs-card" style="padding:0.9rem 1.1rem;">
+          <div class="cs-row" style="justify-content:space-between;gap:0.75rem;">
+            <div class="cs-row" style="gap:0.6rem;">
+              <label class="cs-label" style="margin:0;" for="dec-ship-select">Analyze Shipment:</label>
+              <select id="dec-ship-select" class="cs-select" style="width:auto;min-width:250px;"></select>
+              <button id="dec-refresh-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Re-Evaluate Now</button>
+              <label style="font-size:0.75rem;color:var(--cs-text-secondary);display:flex;align-items:center;gap:0.35rem;">
+                <input id="dec-auto-toggle" type="checkbox" checked /> Live Auto-Refresh (10s)
+              </label>
+            </div>
+            <span id="dec-mode-badge" class="cs-badge cs-badge-sim">DEMO DATA WORKFLOW</span>
+          </div>
+
+          <div style="margin-top:0.75rem;padding-top:0.7rem;border-top:1px solid var(--cs-border);">
+            <div class="cs-row" style="justify-content:space-between;">
+              <span style="font-size:0.75rem;color:var(--cs-text-secondary);font-weight:600;">Hackathon Scenario Simulator (DEMO DATA · Selected Shipment):</span>
+              <div class="cs-row" style="gap:0.35rem;">
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="normal" type="button">Normal Transport</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="excursion" type="button">Temp Rise</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="delay" type="button">Delivery Delay (+90m)</button>
+                <button class="cs-btn cs-btn-danger cs-btn-sm sim-ctrl-btn" data-ev="critical" type="button">Critical Risk</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="gps_loss" type="button">GPS Loss</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-ctrl-btn" data-ev="sensor_failure" type="button">Sensor Failure</button>
+                <button id="dec-reset-btn" class="cs-btn cs-btn-ghost cs-btn-sm" type="button">Reset Demo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8 Live Decision Intelligence KPIs -->
+        <section id="dec-kpis" class="cs-grid-4"></section>
+
+        <!-- Top Recommended Decision + Food Safety + Data Quality + AI Forecast -->
+        <section class="cs-grid-2">
+          <div class="cs-card" id="dec-top-card"></div>
+          <div class="cs-card" id="dec-dq-card"></div>
+        </section>
+
+        <!-- Economic Loss Optimizer (Options A/B/C/D) -->
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <div>
+              <h2 class="cs-card-title">Economic Loss Optimizer — Decision Cost vs Net Recovery (INR)</h2>
+              <div style="font-size:0.75rem;color:var(--cs-text-secondary);">Side-by-side financial comparison across Continue Transport (A), Reroute (B), Sell Early (C), and Cold Storage (D).</div>
+            </div>
+            <span class="cs-badge cs-badge-teal">ILLUSTRATIVE ESTIMATES</span>
+          </div>
+          <div class="cs-stack" style="gap:0.9rem;">
+            <div class="cs-table-wrap" id="dec-econ-table"></div>
+            <div class="cs-chart-box" style="height:210px;"><canvas id="dec-econ-chart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- 7-Option Unified Decision Matrix -->
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <div>
+              <h2 class="cs-card-title">Unified Decision Intelligence Matrix (All 7 Action Options)</h2>
+              <div style="font-size:0.75rem;color:var(--cs-text-secondary);">Ranked by net economic recovery, spoilage urgency, cooler health, data quality, and non-negotiable food-safety guardrails.</div>
+            </div>
+            <span class="cs-badge cs-badge-muted">APPROVE / REJECT</span>
+          </div>
+          <div id="dec-actions-grid" class="cs-stack" style="gap:0.65rem;"></div>
+        </section>
+
+        <!-- Freshness Rescue 2.0 Nearby Buyers & Map -->
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header">
+              <h2 class="cs-card-title">Freshness Rescue 2.0 — Coastal Karnataka Map</h2>
+              <span class="cs-badge cs-badge-sim">DEMO BUYERS &amp; GPS</span>
+            </div>
+            <div id="dec-map" class="cs-map-box" style="height:320px;"></div>
+          </div>
+          <div class="cs-card">
+            <div class="cs-card-header">
+              <h2 class="cs-card-title">Ranked Nearby Buyers (Net Recovery INR)</h2>
+              <span class="cs-badge cs-badge-teal">SYNTHETIC PRICES</span>
+            </div>
+            <div class="cs-table-wrap" id="dec-buyers-table"></div>
+          </div>
+        </section>
+
+        <!-- Decision Outcome Monitoring & Evaluation -->
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <div>
+              <h2 class="cs-card-title">Action &amp; Outcome Tracking (Estimated vs Reported Actuals)</h2>
+              <div style="font-size:0.75rem;color:var(--cs-text-secondary);">Record actual recovered quantity, discarded waste, selling price, and operational expenses after acting. Estimates are never reported as verified savings.</div>
+            </div>
+            <span id="dec-outcome-summary-badge" class="cs-badge cs-badge-muted">0 Tracked</span>
+          </div>
+          <div class="cs-table-wrap" id="dec-outcomes-table"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="./assets/js/pages/decisions.js"></script>
+</body>
+</html>

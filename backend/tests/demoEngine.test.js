@@ -118,10 +118,10 @@ describe('Realistic Demo Data & Live Simulation Engine', () => {
     expect(evalRes.eligible.some((b) => b.buyerName.includes('Karavali Marine'))).toBe(false);
     expect(evalRes.rejectedReasons.some((r) => r.buyerName.includes('Karavali Marine'))).toBe(true);
 
-    // Sorted descending by potentialRecoveryValue
+    // Sorted descending by netRecoveryInr (gross recovery minus transport cost)
     for (let i = 1; i < evalRes.eligible.length; i += 1) {
-      expect(evalRes.eligible[i - 1].potentialRecoveryValue).toBeGreaterThanOrEqual(
-        evalRes.eligible[i].potentialRecoveryValue
+      expect(evalRes.eligible[i - 1].netRecoveryInr).toBeGreaterThanOrEqual(
+        evalRes.eligible[i].netRecoveryInr
       );
     }
   });

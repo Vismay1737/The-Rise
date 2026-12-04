@@ -138,7 +138,100 @@ async function ingestReading(req, res, next) {
       data: {
         reading,
         alertsGenerated: alerts.length,
-        latestPrediction: predictionResult?.prediction || null
+        latestPrediction: predictionResult?.prediction || null,
+        riskLevel: shipment.currentRiskLevel,
+        remainingShelfLifeHours: shipment.latestRemainingShelfLifeHours
+      }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function ingestBatch(req, res, next) {
+  try {
+    const device = req.iotDevice;
+    const batch = [...req.body.readings].sort(
+      (a, b) => new Date(a.recordedAt || Date.now()) - new Date(b.recordedAt || Date.now())
+    );
+
+    const firstCode = batch.find((r) => r.shipmentCode)?.shipmentCode;
+    let shipment = firstCode
+      ? await Shipment.findOne({ shipmentCode: firstCode })
+      : device.assignedShipmentId
+        ? await Shipment.findById(device.assignedShipmentId)
+        : null;
+
+    if (!shipment) {
+      return next(new AppError('No shipment assigned to this IoT device', 404, 'SHIPMENT_NOT_FOUND'));
+    }
+    if (device.isDemoData && !shipment.isDemoData) {
+      return next(
+        new AppError(
+          'Demo IoT devices are isolated and cannot ingest readings into non-demo shipments',
+          403,
+          'DEMO_ISOLATION_VIOLATION'
+        )
+      );
+    }
+
+    const profile = await CommodityProfile.findById(shipment.commodityProfileId);
+    if (!profile) {
+      return next(new AppError('Shipment commodity profile missing', 500, 'PROFILE_MISSING'));
+    }
+
+    let alertsGenerated = 0;
+    const createdReadings = [];
+    for (const item of batch) {
+      const isSimulated = Boolean(item.isSimulated || device.isSimulatedDevice);
+      const dataSource = isSimulated ? 'IOT_SIMULATED' : 'IOT_MEASURED';
+      const recordedAt = item.recordedAt ? new Date(item.recordedAt) : new Date();
+      const reading = await SensorReading.create({
+        shipmentId: shipment._id,
+        deviceId: device._id,
+        temperatureC: item.temperatureC,
+        secondaryTempC: item.secondaryTempC ?? null,
+        humidityPct: item.humidityPct ?? null,
+        doorOpen: item.doorOpen ?? null,
+        batteryPct: item.batteryPct ?? null,
+        recordedAt,
+        dataSource,
+        isDemoData: Boolean(shipment.isDemoData),
+        isValid: true
+      });
+      createdReadings.push(reading);
+
+      if (typeof item.lat === 'number' && typeof item.lng === 'number') {
+        await ShipmentLocation.create({
+          shipmentId: shipment._id,
+          lat: item.lat,
+          lng: item.lng,
+          speedKmh: item.speedKmh ?? 45,
+          locationSource: isSimulated ? 'GPS_SIMULATED' : 'GPS_MEASURED',
+          isDemoData: Boolean(shipment.isDemoData),
+          recordedAt
+        });
+      }
+
+      const alerts = await evaluateReadingAndAlert({ shipment, profile, reading });
+      alertsGenerated += alerts.length;
+    }
+
+    device.status = 'online';
+    device.lastSeenAt = new Date();
+    device.assignedShipmentId = shipment._id;
+    await device.save();
+
+    const predictionResult = await runShipmentPrediction(shipment, null);
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        syncedCount: createdReadings.length,
+        alertsGenerated,
+        latestPrediction: predictionResult?.prediction || null,
+        riskLevel: shipment.currentRiskLevel,
+        remainingShelfLifeHours: shipment.latestRemainingShelfLifeHours
       }
     });
   } catch (err) {
@@ -149,5 +242,6 @@ async function ingestReading(req, res, next) {
 module.exports = {
   registerDevice,
   listDevices,
-  ingestReading
+  ingestReading,
+  ingestBatch
 };

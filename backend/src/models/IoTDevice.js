@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
-const HARDWARE_TYPES = ['ESP32_DHT22', 'ESP32_DHT22_DS18B20', 'SIMULATOR'];
+const HARDWARE_TYPES = [
+  'ESP32_DHT11',
+  'ESP32_DHT11_GPS_OLED',
+  'ESP32_DHT22',
+  'ESP32_DHT22_DS18B20',
+  'SIMULATOR'
+];
 const DEVICE_STATUSES = ['online', 'offline', 'maintenance'];
 
 const iotDeviceSchema = new mongoose.Schema(

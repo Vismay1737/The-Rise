@@ -16,6 +16,7 @@ def compute_uncertainty_and_confidence(
     baseline_hours: float,
     monitoring_mode: str,
     exposure: ExposureSummary,
+    data_quality_grade: str = "HIGH",
 ) -> tuple[str, float, float]:
     """Compute confidence label and symmetric uncertainty bounds around remaining shelf life."""
     base_rel_uncertainty = 0.08 if monitoring_mode == "iot" else 0.24
@@ -23,12 +24,20 @@ def compute_uncertainty_and_confidence(
         base_rel_uncertainty += 0.08
     if exposure.excursionMinutes > 0:
         base_rel_uncertainty += 0.05
+    if data_quality_grade == "POOR":
+        base_rel_uncertainty += 0.16
+    elif data_quality_grade == "DEGRADED":
+        base_rel_uncertainty += 0.08
 
-    half_width = max(4.0, remaining_hours * min(0.45, base_rel_uncertainty))
+    half_width = max(4.0, remaining_hours * min(0.5, base_rel_uncertainty))
     lower = max(0.0, round(remaining_hours - half_width, 1))
     upper = min(round(baseline_hours, 1), round(remaining_hours + half_width, 1))
 
-    if monitoring_mode == "iot" and exposure.sampleCount >= 5 and base_rel_uncertainty <= 0.14:
+    if data_quality_grade == "POOR":
+        confidence = "LOW"
+    elif data_quality_grade == "DEGRADED" and monitoring_mode == "iot":
+        confidence = "MEDIUM"
+    elif monitoring_mode == "iot" and exposure.sampleCount >= 5 and base_rel_uncertainty <= 0.14:
         confidence = "HIGH"
     elif monitoring_mode == "iot" or exposure.sampleCount >= 3:
         confidence = "MEDIUM"
@@ -145,11 +154,15 @@ def build_recommendation(
     uncertainty_upper: float,
     exposure: ExposureSummary,
     cooler_health: CoolerHealthEstimate,
+    data_quality_grade: str = "HIGH",
 ) -> dict:
     """Generate actionable, evidence-backed decision recommendation."""
     voi = evaluate_value_of_information(
         monitoring_mode, uncertainty_upper - uncertainty_lower, spoilage_risk, exposure
     )
+    if data_quality_grade == "POOR":
+        voi.inspectionPriority = "HIGH"
+        voi.missingInfo.append("Reliable live telemetry (poor data quality detected)")
 
     if spoilage_risk == "CRITICAL":
         action_code = "IMMEDIATE_INTERVENTION_AND_EARLY_SALE"

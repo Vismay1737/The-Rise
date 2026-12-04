@@ -11,6 +11,7 @@ const { ColdStorageFacility } = require('../models/ColdStorageFacility');
 const { StorageRequest } = require('../models/StorageRequest');
 const { DemoBuyer } = require('../models/DemoBuyer');
 const { RescueOffer } = require('../models/RescueOffer');
+const { DecisionOutcome } = require('../models/DecisionOutcome');
 const { AuditLog } = require('../models/AuditLog');
 const { seedDemoData } = require('../seed/demoSeeder');
 
@@ -30,6 +31,7 @@ async function resetDemoEnvironment() {
     Recommendation.deleteMany(demoFilter),
     ShipmentEvent.deleteMany(demoFilter),
     RescueOffer.deleteMany(demoFilter),
+    DecisionOutcome.deleteMany(demoFilter),
     StorageRequest.deleteMany(demoFilter),
     ColdStorageFacility.deleteMany(demoFilter),
     DemoBuyer.deleteMany(demoFilter),

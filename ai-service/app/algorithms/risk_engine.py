@@ -30,6 +30,10 @@ def classify_spoilage_risk(
 
     if exposure.maxTempC is not None and exposure.maxTempC >= commodity.criticalTempC:
         score += 32.0
+        if exposure.maxTempC >= commodity.criticalTempC + 5.0:
+            score += 20.0
+        if commodity.category in ("fish", "dairy") and exposure.excursionMinutes >= commodity.maxExcursionMinutes:
+            score += 20.0
         factors.append(f"Peak temperature ({exposure.maxTempC}°C) breached critical threshold")
     elif exposure.maxTempC is not None and exposure.maxTempC >= commodity.warningTempC:
         score += 18.0
@@ -69,3 +73,34 @@ def classify_spoilage_risk(
         level = "LOW"
 
     return level, round(score, 1), factors
+
+
+def compute_spoilage_probability_and_trend(
+    commodity: CommodityParams,
+    remaining_hours: float,
+    degradation_pct: float,
+    risk_score: float,
+    exposure: ExposureSummary,
+) -> tuple[float, str]:
+    """Derive bounded spoilage probability (%) and freshness degradation trend."""
+    weighted = 0.55 * risk_score + 0.45 * min(100.0, degradation_pct * 1.1)
+    if exposure.maxTempC is not None and exposure.maxTempC >= commodity.criticalTempC:
+        weighted = max(weighted, 72.0)
+    prob_pct = round(max(2.0, min(98.0, weighted)), 1)
+
+    if remaining_hours <= 12.0 or (
+        exposure.maxTempC is not None and exposure.maxTempC >= commodity.criticalTempC
+    ):
+        trend = "CRITICAL_DROP"
+    elif (
+        exposure.meanTempC is not None and exposure.meanTempC >= commodity.warningTempC
+    ) or exposure.excursionMinutes >= commodity.maxExcursionMinutes:
+        trend = "ACCELERATED_DECAY"
+    elif degradation_pct >= 18.0 or (
+        exposure.meanTempC is not None and exposure.meanTempC > commodity.recommendedTempMaxC
+    ):
+        trend = "GRADUAL_DECLINE"
+    else:
+        trend = "STABLE"
+
+    return prob_pct, trend

@@ -1,4 +1,4 @@
-import * as maplibregl from '../../node_modules/maplibre-gl/dist/maplibre-gl.mjs';
+import * as maplibregl from '../vendor/maplibre-gl/maplibre-gl.mjs';
 
 const OPENFREEMAP_LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 

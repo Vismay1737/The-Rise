@@ -10,8 +10,15 @@ const predictionSchema = new mongoose.Schema(
     initialShelfLifeHours: { type: Number, required: true },
     remainingShelfLifeHours: { type: Number, required: true },
     qualityDegradationPct: { type: Number, required: true, min: 0, max: 100 },
+    spoilageProbabilityPct: { type: Number, min: 0, max: 100, default: 15 },
     spoilageRisk: { type: String, enum: ['LOW', 'MODERATE', 'HIGH', 'CRITICAL'], required: true },
+    freshnessTrend: {
+      type: String,
+      enum: ['STABLE', 'GRADUAL_DECLINE', 'ACCELERATED_DECAY', 'CRITICAL_DROP'],
+      default: 'STABLE'
+    },
     confidence: { type: String, enum: ['LOW', 'MEDIUM', 'HIGH'], required: true },
+    dataQuality: { type: mongoose.Schema.Types.Mixed, default: null },
     uncertaintyHours: {
       lower: { type: Number, required: true },
       upper: { type: Number, required: true }

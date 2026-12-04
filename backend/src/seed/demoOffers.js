@@ -57,9 +57,12 @@ function evaluateRescueBuyers(shipment, buyers, currentLat, currentLng) {
 
     const qualityLossPct = Math.min(45, Number(((estArrivalHours / Math.max(1, qualityWindowHours)) * 22).toFixed(1)));
     const recoverableQty = Number((requiredKg * (1 - qualityLossPct / 200)).toFixed(1));
-    const potentialRecoveryValue = Math.round(recoverableQty * buyer.illustrativePricePerKg);
+    const unitRescuePrice = Math.min(buyer.illustrativePricePerKg, marketInfo.maxPrice);
+    const potentialRecoveryValue = Math.round(recoverableQty * unitRescuePrice);
+    const transportCostInr = Math.round(distanceKm * 28 + 250);
+    const netRecoveryInr = Math.max(0, potentialRecoveryValue - transportCostInr);
     const baselineValue = Math.round(requiredKg * marketInfo.currentIllustrativePrice);
-    const estimatedFinancialLossAvoided = Math.min(baselineValue, potentialRecoveryValue);
+    const estimatedFinancialLossAvoided = Math.min(baselineValue, netRecoveryInr);
 
     eligible.push({
       buyerId: buyer._id,
@@ -72,16 +75,18 @@ function evaluateRescueBuyers(shipment, buyers, currentLat, currentLng) {
       distanceKm,
       estimatedArrivalHours: estArrivalHours,
       remainingQualityWindowHours: qualityWindowHours,
-      illustrativePricePerUnit: buyer.illustrativePricePerKg,
+      illustrativePricePerUnit: unitRescuePrice,
+      transportCostInr,
       expectedQualityLossPct: qualityLossPct,
       recoverableQuantity: recoverableQty,
       potentialRecoveryValue,
+      netRecoveryInr,
       estimatedFinancialLossAvoided,
       currency: 'INR'
     });
   }
 
-  eligible.sort((a, b) => b.potentialRecoveryValue - a.potentialRecoveryValue || a.distanceKm - b.distanceKm);
+  eligible.sort((a, b) => b.netRecoveryInr - a.netRecoveryInr || a.distanceKm - b.distanceKm);
   return { eligible, rejectedReasons };
 }
 

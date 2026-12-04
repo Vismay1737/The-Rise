@@ -21,6 +21,7 @@ const storageRoutes = require('./routes/storageRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const demoRoutes = require('./routes/demoRoutes');
+const decisionRoutes = require('./routes/decisionRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
@@ -82,6 +83,7 @@ function createApp() {
   app.use('/api/analytics', analyticsRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/demo', demoRoutes);
+  app.use('/api/decisions', decisionRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
