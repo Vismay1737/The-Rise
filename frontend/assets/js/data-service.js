@@ -19,7 +19,7 @@ const demoState = {
   requests: [
     {
       _id: 'req-1',
-      facilityName: 'BayFront Precision Cold Hub',
+      facilityName: 'Karavali Marine Chill Hub',
       commodityName: 'Fresh Fish',
       requestedCapacityMt: 2.5,
       durationDays: 3,

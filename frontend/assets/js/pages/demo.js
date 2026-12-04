@@ -63,23 +63,30 @@ function renderScenarios(shipments) {
   document.getElementById('demo-scenarios-grid').innerHTML = shipments
     .map(
       (s) => `
-    <article class="cs-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.65rem;">
+    <article class="cs-card" style="display:flex;flex-direction:column;gap:0.55rem;">
+      <div class="cs-row" style="justify-content:space-between;">
+        <span class="cs-code-pill">${escapeHtml(s.shipmentCode)}</span>
+        ${riskBadge(s.currentRiskLevel)}
+      </div>
       <div>
-        <div class="cs-row" style="justify-content:space-between;margin-bottom:0.4rem;">
-          <span class="cs-code-pill">${escapeHtml(s.shipmentCode)}</span>
-          ${riskBadge(s.currentRiskLevel)}
-        </div>
         <div style="font-weight:700;font-size:0.95rem;">${escapeHtml(s.commodityName)} · ${s.quantity} ${escapeHtml(s.unit)}</div>
-        <div style="font-size:0.76rem;color:var(--cs-text-secondary);margin-top:0.2rem;">
+        <div style="font-size:0.75rem;color:var(--cs-text-secondary);margin-top:0.2rem;min-height:2.1rem;">
           ${escapeHtml(s.origin.name)} &rarr; ${escapeHtml(s.destination.name)}
         </div>
-        <div class="cs-row" style="margin-top:0.5rem;">
-          ${statusBadge(s.status)}
-          ${provenanceBadge(s.monitoringMode === 'sensorless' ? 'EXTERNAL_ESTIMATE' : 'IOT_SIMULATED')}
-        </div>
-        <div class="cs-meta-row" style="margin-top:0.45rem;"><span>Est. Quality Life</span><strong>${s.latestRemainingShelfLifeHours ?? '—'} h</strong></div>
       </div>
-      <div class="cs-row" style="justify-content:space-between;">
+      <div class="cs-row">
+        ${statusBadge(s.status)}
+        ${provenanceBadge(s.monitoringMode === 'sensorless' ? 'EXTERNAL_ESTIMATE' : 'IOT_SIMULATED')}
+      </div>
+      <div class="cs-meta-row" style="padding:0.35rem 0;">
+        <span>Setpoint Target</span>
+        <strong>${s.storageConfig?.targetTempC ?? '—'}°C</strong>
+      </div>
+      <div class="cs-meta-row" style="padding:0.35rem 0;">
+        <span>Est. Quality Life</span>
+        <strong>${s.latestRemainingShelfLifeHours ?? '—'} h</strong>
+      </div>
+      <div class="cs-row" style="justify-content:space-between;margin-top:auto;padding-top:0.25rem;">
         <button class="cs-btn cs-btn-secondary cs-btn-sm eval-rescue-btn" data-id="${s._id}" type="button">Rescue / Inspect</button>
         <button class="cs-btn cs-btn-ghost cs-btn-sm toggle-mode-btn" data-id="${s._id}" data-next="${s.monitoringMode === 'iot' ? 'sensorless' : 'iot'}" type="button">
           Switch to ${s.monitoringMode === 'iot' ? 'Sensorless' : 'IoT'}

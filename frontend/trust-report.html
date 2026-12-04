@@ -9,22 +9,24 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="tr-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="tr-alert" class="cs-alert" hidden></div>
 
-      <section class="cs-card cs-no-print" style="margin-bottom:1.25rem;">
-        <div class="cs-row" style="justify-content:space-between;">
-          <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
-          <button id="print-btn" class="cs-btn cs-btn-navy" type="button">Print / Save PDF Report</button>
-        </div>
-      </section>
+        <section class="cs-card cs-no-print">
+          <div class="cs-row" style="justify-content:space-between;">
+            <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+            <button id="print-btn" class="cs-btn cs-btn-secondary" type="button">Print / Save PDF Report</button>
+          </div>
+        </section>
 
-      <div id="report-body" class="cs-stack"></div>
-    </main>
+        <div id="report-body" class="cs-stack"></div>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/trust-report.js"></script>
 </body>

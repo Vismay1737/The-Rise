@@ -32,9 +32,9 @@ export const DEMO_SHIPMENTS = [
     variety: 'Roma Vine-Ripened',
     quantity: 1200,
     unit: 'kg',
-    origin: { name: 'Salinas Valley, CA', lat: 36.6777, lng: -121.6555 },
-    destination: { name: 'San Francisco Hub, CA', lat: 37.7749, lng: -122.4194 },
-    currentLocation: { lat: 37.3382, lng: -121.8863, label: 'San Jose Corridor' },
+    origin: { name: 'Kundapura Farm Belt, KA', lat: 13.6316, lng: 74.69 },
+    destination: { name: 'Mangaluru Central Yard, KA', lat: 12.9141, lng: 74.856 },
+    currentLocation: { lat: 13.3409, lng: 74.7421, label: 'Udupi NH-66 Corridor' },
     transporterName: 'FrostLine Fleet #14',
     monitoringMode: 'iot',
     dataSource: 'IOT_SIMULATED',
@@ -56,10 +56,10 @@ export const DEMO_SHIPMENTS = [
     variety: 'Chilled Atlantic Fillet',
     quantity: 450,
     unit: 'kg',
-    origin: { name: 'Monterey Pier Dock, CA', lat: 36.6002, lng: -121.8947 },
-    destination: { name: 'Oakland Seafood Terminal, CA', lat: 37.7955, lng: -122.2792 },
-    currentLocation: { lat: 37.4419, lng: -122.143, label: 'Palo Alto Highway 101' },
-    transporterName: 'Pacific Reefer #07',
+    origin: { name: 'Malpe Harbor Dock, Udupi', lat: 13.3474, lng: 74.7007 },
+    destination: { name: 'Bengaluru Wholesale Terminal, KA', lat: 12.9716, lng: 77.5946 },
+    currentLocation: { lat: 12.999, lng: 75.792, label: 'Hassan Shiradi Ghat NH-75' },
+    transporterName: 'Karavali Reefer #07',
     monitoringMode: 'iot',
     dataSource: 'IOT_SIMULATED',
     status: 'delayed',
@@ -80,9 +80,9 @@ export const DEMO_SHIPMENTS = [
     variety: 'Whole Chilled Dairy',
     quantity: 800,
     unit: 'litres',
-    origin: { name: 'Modesto Dairy Co-op, CA', lat: 37.6391, lng: -120.9969 },
-    destination: { name: 'Sacramento Distribution, CA', lat: 38.5816, lng: -121.4944 },
-    currentLocation: { lat: 38.12, lng: -121.29, label: 'Lodi Northbound' },
+    origin: { name: 'Manipal Dairy Co-op, Udupi', lat: 13.3525, lng: 74.7928 },
+    destination: { name: 'Mysuru Cold Distribution Hub, KA', lat: 12.2958, lng: 76.6394 },
+    currentLocation: { lat: 12.4244, lng: 75.7382, label: 'Madikeri Bypass Corridor' },
     transporterName: 'Valley Tanker #03',
     monitoringMode: 'sensorless',
     dataSource: 'EXTERNAL_ESTIMATE',
@@ -104,9 +104,9 @@ export const DEMO_SHIPMENTS = [
     variety: 'Baby Spinach',
     quantity: 620,
     unit: 'kg',
-    origin: { name: 'Watsonville Growers, CA', lat: 36.9102, lng: -121.7569 },
-    destination: { name: 'Oakland Cold Hub, CA', lat: 37.8044, lng: -122.2712 },
-    currentLocation: { lat: 37.5485, lng: -121.9886, label: 'Fremont Staging' },
+    origin: { name: 'Puttur Agro Growers, KA', lat: 12.7596, lng: 75.2027 },
+    destination: { name: 'Mangaluru Port Cold Terminal, KA', lat: 12.9279, lng: 74.8235 },
+    currentLocation: { lat: 12.8906, lng: 75.0352, label: 'Bantwal NH-75 Staging' },
     transporterName: 'FrostLine Fleet #09',
     monitoringMode: 'iot',
     dataSource: 'IOT_MEASURED',
@@ -163,7 +163,7 @@ export const DEMO_ALERTS = [
     title: 'Critical Temperature Excursion (8.6°C Peak)',
     message: 'Chilled fish cargo exceeded 4.0°C warning and 8.0°C critical bounds for 140 minutes.',
     severity: 'CRITICAL',
-    recommendedAction: 'Prioritize delivery, inspect compressor airflow, or divert to BayFront Precision Cold Hub.',
+    recommendedAction: 'Prioritize delivery, inspect compressor airflow, or divert to Karavali Marine Chill Hub (Mangaluru).',
     dataSource: 'IOT_SIMULATED',
     acknowledged: false,
     createdAt: minsAgo(18)
@@ -173,9 +173,9 @@ export const DEMO_ALERTS = [
     shipmentCode: 'CS-1026',
     commodityName: 'Pasteurized Milk',
     title: 'Elevated Ambient Exposure & Highway Delay',
-    message: 'Sensorless model estimates internal exposure ~5.9°C due to 32°C valley heat and 45m traffic delay.',
+    message: 'Sensorless model estimates internal exposure ~5.9°C due to 32°C highway heat and 45m traffic delay.',
     severity: 'WARNING',
-    recommendedAction: 'Perform handheld probe check at Sacramento staging bay.',
+    recommendedAction: 'Perform handheld probe check at Mysuru staging bay.',
     dataSource: 'EXTERNAL_ESTIMATE',
     acknowledged: false,
     createdAt: minsAgo(34)
@@ -209,7 +209,7 @@ export const DEMO_ALERTS = [
 export const DEMO_ACTIVITY = [
   { type: 'AI prediction updated', detail: 'CS-1025 Fresh Fish dropped to 12h est. shelf life', time: minsAgo(2), tone: 'red' },
   { type: 'Temperature warning', detail: 'CS-1026 Pasteurized Milk ambient heat exposure + delay', time: minsAgo(34), tone: 'amber' },
-  { type: 'Shipment delayed', detail: 'CS-1025 delayed +95 min on US-101 northbound', time: hrsAgo(1.5), tone: 'amber' },
+  { type: 'Shipment delayed', detail: 'CS-1025 delayed +95 min on NH-75 Shiradi Ghat', time: hrsAgo(1.5), tone: 'amber' },
   { type: 'Sensor connected', detail: 'CS-1027 Leafy Vegetables live ESP32 DHT22 active', time: hrsAgo(4), tone: 'green' },
   { type: 'Shipment registered', detail: 'CS-1024 Tomato (1,200 kg) signed genesis event', time: hrsAgo(6), tone: 'teal' },
   { type: 'Shipment delivered', detail: 'CS-1021 Mango delivered with 94% freshness preserved', time: hrsAgo(11), tone: 'green' }
@@ -218,8 +218,8 @@ export const DEMO_ACTIVITY = [
 export const DEMO_FACILITIES = [
   {
     _id: 'fac-1',
-    name: 'BayFront Precision Cold Hub',
-    location: { city: 'Oakland', address: '420 Maritime Way, Berth 7', lat: 37.7955, lng: -122.2792 },
+    name: 'Karavali Marine Chill Hub',
+    location: { city: 'Mangaluru', address: 'Panambur Port Rd, Berth 4, Mangaluru', lat: 12.9279, lng: 74.8235 },
     supportedCommodities: ['Fresh Fish', 'Pasteurized Milk', 'Leafy Vegetables'],
     storageType: 'Chilled Marine & Dairy',
     temperatureRange: { min: 0, max: 4 },
@@ -227,12 +227,12 @@ export const DEMO_FACILITIES = [
     availableCapacityMt: 52,
     rentalPricePerMtDay: 18.5,
     isAvailable: true,
-    contactInfo: { phone: '+1-555-0180', email: 'bayfront@coldsight.demo' }
+    contactInfo: { phone: '+91-824-555-0180', email: 'mangaluru@coldsight.demo' }
   },
   {
     _id: 'fac-2',
-    name: 'Central Valley Agro-Chill Depot',
-    location: { city: 'San Jose', address: '880 Harvest Blvd, Suite B', lat: 37.3382, lng: -121.8863 },
+    name: 'Udupi Coast Agro-Chill Depot',
+    location: { city: 'Udupi', address: 'NH-66 Kadiyali Logistics Zone, Udupi', lat: 13.3409, lng: 74.7421 },
     supportedCommodities: ['Tomato', 'Mango', 'Banana', 'Leafy Vegetables'],
     storageType: 'Controlled Atmosphere',
     temperatureRange: { min: 8, max: 14 },
@@ -240,12 +240,12 @@ export const DEMO_FACILITIES = [
     availableCapacityMt: 74,
     rentalPricePerMtDay: 12.0,
     isAvailable: true,
-    contactInfo: { phone: '+1-555-0185', email: 'valleychill@coldsight.demo' }
+    contactInfo: { phone: '+91-820-555-0185', email: 'udupi@coldsight.demo' }
   },
   {
     _id: 'fac-3',
-    name: 'Sacramento North Cold Vault',
-    location: { city: 'Sacramento', address: '1540 Logistics Pkwy', lat: 38.5816, lng: -121.4944 },
+    name: 'Kundapura Cold Vault',
+    location: { city: 'Kundapura', address: 'Sangam Junction Bypass Rd, Kundapura', lat: 13.6316, lng: 74.69 },
     supportedCommodities: ['Pasteurized Milk', 'Tomato', 'Leafy Vegetables'],
     storageType: 'Chilled Cross-Dock',
     temperatureRange: { min: 1, max: 5 },
@@ -253,7 +253,7 @@ export const DEMO_FACILITIES = [
     availableCapacityMt: 19,
     rentalPricePerMtDay: 15.0,
     isAvailable: true,
-    contactInfo: { phone: '+1-555-0199', email: 'sacvault@coldsight.demo' }
+    contactInfo: { phone: '+91-8254-550199', email: 'kundapura@coldsight.demo' }
   }
 ];
 

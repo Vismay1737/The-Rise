@@ -21,7 +21,7 @@ async function buildAssistantReply(question) {
   if (q.includes('cs-1025') || q.includes('high risk')) {
     const target = shipments.find((s) => s.shipmentCode === 'CS-1025') || highRisk[0];
     if (target) {
-      return `${target.shipmentCode} (${target.commodityName}) is flagged ${target.currentRiskLevel} RISK with ~${target.latestRemainingShelfLifeHours}h estimated shelf life remaining. Current temperature is ${target.currentTempC ?? 'elevated'}°C against a 0–2°C target with a ${target.delayMinutes || 95}-minute transit delay. Recommended action: prioritize delivery or transfer to BayFront Precision Cold Hub.`;
+      return `${target.shipmentCode} (${target.commodityName}) is flagged ${target.currentRiskLevel} RISK with ~${target.latestRemainingShelfLifeHours}h estimated shelf life remaining. Current temperature is ${target.currentTempC ?? 'elevated'}°C against a 0–2°C target with a ${target.delayMinutes || 95}-minute transit delay. Recommended action: prioritize delivery or transfer to Karavali Marine Chill Hub (Mangaluru).`;
     }
   }
 

@@ -1,13 +1,14 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../../components/shell.js';
+import { mountAppShell } from '../../../components/shell.js';
 import { escapeHtml, riskBadge, formatDateTime } from '../../../components/badges.js';
 import { getQueryParam, showAlert } from '../ui.js';
 
 const user = await requireAuth();
 if (user) {
-  renderAppShell({
+  await mountAppShell({
     user,
+    isDemo: false,
     activePage: 'pricing.html',
     title: 'Dynamic Pricing Decision Support',
     subtitle: 'Suggested commercial price adjustments based on remaining shelf life and spoilage urgency.'
@@ -27,8 +28,8 @@ if (user) {
         <h2 class="cs-card-title">Suggested Price Estimate</h2>
         <span class="cs-badge cs-badge-info">Commercial Estimate Only</span>
       </div>
-      <div class="cs-kpi-value">$${latest.suggestedPriceRange.min} – $${latest.suggestedPriceRange.max}</div>
-      <div class="cs-meta-row"><span>Original Price</span><span>$${latest.originalPricePerUnit}</span></div>
+      <div class="cs-kpi-value">₹${latest.suggestedPriceRange.min} – ₹${latest.suggestedPriceRange.max}</div>
+      <div class="cs-meta-row"><span>Original Price</span><span>₹${latest.originalPricePerUnit}</span></div>
       <div class="cs-meta-row"><span>Suggested Discount</span><span>${latest.estimatedDiscountPct}%</span></div>
       <div class="cs-meta-row"><span>Sale Urgency</span><span>${riskBadge(latest.urgencyOfSale === 'IMMEDIATE' ? 'CRITICAL' : latest.urgencyOfSale === 'MEDIUM' ? 'MODERATE' : latest.urgencyOfSale)}</span></div>
       <div class="cs-meta-row"><span>Rationale</span><span>${escapeHtml(latest.reason)}</span></div>`
@@ -46,7 +47,7 @@ if (user) {
                     (p) => `
                   <tr>
                     <td>${formatDateTime(p.createdAt)}</td>
-                    <td>$${p.suggestedPriceRange.min} – $${p.suggestedPriceRange.max}</td>
+                    <td>₹${p.suggestedPriceRange.min} – ₹${p.suggestedPriceRange.max}</td>
                     <td>${p.estimatedDiscountPct}%</td>
                     <td>${escapeHtml(p.urgencyOfSale)}</td>
                   </tr>`

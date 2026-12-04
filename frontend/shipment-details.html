@@ -10,21 +10,21 @@
   <link rel="stylesheet" href="./node_modules/maplibre-gl/dist/maplibre-gl.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="detail-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="detail-alert" class="cs-alert" hidden></div>
 
-      <div id="quick-links" class="cs-row" style="margin-bottom:1rem;"></div>
+        <div id="quick-links" class="cs-row"></div>
 
-      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
-        <section class="cs-card" id="summary-card"></section>
-        <section class="cs-card" id="prediction-card"></section>
-      </div>
+        <div class="cs-grid-2">
+          <section class="cs-card" id="summary-card"></section>
+          <section class="cs-card" id="prediction-card"></section>
+        </div>
 
-      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
+        <div class="cs-grid-2">
         <section class="cs-card">
           <div class="cs-card-header">
             <h2 class="cs-card-title">Route &amp; Location Tracking</h2>
@@ -62,7 +62,9 @@
         <div class="cs-card-header"><h2 class="cs-card-title">Shipment Timeline &amp; Verified Events</h2></div>
         <div id="timeline-box"></div>
       </section>
-    </main>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/shipment-details.js"></script>
 </body>

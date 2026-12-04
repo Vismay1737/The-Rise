@@ -1,13 +1,14 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../../components/shell.js';
+import { mountAppShell } from '../../../components/shell.js';
 import { escapeHtml, statusBadge, riskBadge, formatDateTime } from '../../../components/badges.js';
 import { getQueryParam, showAlert } from '../ui.js';
 
 const user = await requireAuth();
 if (user) {
-  renderAppShell({
+  await mountAppShell({
     user,
+    isDemo: false,
     activePage: 'trust-report.html',
     title: 'Shipment Trust Report',
     subtitle: 'Auditable breakdown of verified events, sensor data provenance, external estimates, and AI predictions.'

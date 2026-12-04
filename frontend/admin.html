@@ -9,33 +9,87 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="admin-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="admin-alert" class="cs-alert" hidden></div>
 
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-card-header"><h2 class="cs-card-title">System Health</h2></div>
-        <div id="admin-health"></div>
-      </section>
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">System Health</h2>
+            <span class="cs-badge cs-badge-ok">Admin RBAC Active</span>
+          </div>
+          <div id="admin-health"></div>
+        </section>
 
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-card-header"><h2 class="cs-card-title">Configurable Commodity Profiles</h2></div>
-        <div class="cs-table-wrap" id="commodities-table"></div>
-      </section>
+        <section class="cs-card" id="admin-sim-card">
+          <div class="cs-card-header">
+            <div>
+              <h2 class="cs-card-title">Simulation Control Center</h2>
+              <div style="font-size:0.76rem;color:var(--cs-text-secondary);">Start/pause synthetic telemetry ticks, inject thermal faults, generate new demo scenarios, and switch shipment monitoring modes.</div>
+            </div>
+            <span class="cs-badge cs-badge-sim">DEMO DATA CONTROL</span>
+          </div>
 
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-card-header"><h2 class="cs-card-title">User &amp; Role Management</h2></div>
-        <div class="cs-table-wrap" id="users-table"></div>
-      </section>
+          <div id="admin-demo-bar" style="margin-bottom:0.85rem;"></div>
+          <div id="sim-status-strip" class="cs-row" style="margin-bottom:0.9rem;"></div>
 
-      <section class="cs-card">
-        <div class="cs-card-header"><h2 class="cs-card-title">Security Audit Logs</h2></div>
-        <div class="cs-table-wrap" id="audit-table"></div>
-      </section>
-    </main>
+          <div class="cs-grid-2" style="margin-bottom:0.9rem;">
+            <div class="cs-card-elevated">
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:0.55rem;">Fault &amp; Telemetry Event Injection</div>
+              <div class="cs-row" style="gap:0.45rem;">
+                <button class="cs-btn cs-btn-sm sim-inject-btn" data-event="excursion" type="button">Inject Excursion Tick</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-inject-btn" data-event="recovery" type="button">Inject Cooling Recovery</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-inject-btn" data-event="sensor_disconnect" type="button">Sensor Disconnect (CS-1001)</button>
+                <button class="cs-btn cs-btn-secondary cs-btn-sm sim-inject-btn" data-event="gps_loss" type="button">GPS Signal Loss (CS-1002)</button>
+              </div>
+            </div>
+
+            <div class="cs-card-elevated">
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:0.55rem;">Generate Custom Demo Scenario</div>
+              <form id="sim-create-form" class="cs-row" style="gap:0.5rem;">
+                <select id="sim-commodity" class="cs-select" style="width:auto;font-size:0.78rem;padding:0.35rem 0.55rem;">
+                  <option value="Tomato">Tomato</option>
+                  <option value="Fresh Fish">Fresh Fish</option>
+                  <option value="Mango">Mango</option>
+                  <option value="Banana">Banana</option>
+                  <option value="Leafy Vegetables">Leafy Vegetables</option>
+                  <option value="Chilled Pasteurized Milk">Chilled Pasteurized Milk</option>
+                </select>
+                <select id="sim-mode" class="cs-select" style="width:auto;font-size:0.78rem;padding:0.35rem 0.55rem;">
+                  <option value="iot">IoT Simulated</option>
+                  <option value="sensorless">Sensorless Mode</option>
+                </select>
+                <label style="font-size:0.76rem;color:var(--cs-text-secondary);display:flex;align-items:center;gap:0.3rem;">
+                  <input id="sim-excursion" type="checkbox" checked /> Excursion
+                </label>
+                <button class="cs-btn cs-btn-sm" type="submit">Create Scenario</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="cs-table-wrap" id="sim-shipments-table"></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Configurable Commodity Profiles</h2></div>
+          <div class="cs-table-wrap" id="commodities-table"></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">User &amp; Role Management</h2></div>
+          <div class="cs-table-wrap" id="users-table"></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Security Audit Logs</h2></div>
+          <div class="cs-table-wrap" id="audit-table"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/admin.js"></script>
 </body>

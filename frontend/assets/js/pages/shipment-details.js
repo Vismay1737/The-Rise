@@ -1,14 +1,15 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../../components/shell.js';
+import { mountAppShell } from '../../../components/shell.js';
 import { escapeHtml, riskBadge, statusBadge, provenanceBadge, formatDateTime } from '../../../components/badges.js';
 import { initShipmentMap, plotRouteAndPoints } from '../map.js';
 import { getQueryParam, showAlert } from '../ui.js';
 
 const user = await requireAuth();
 if (user) {
-  renderAppShell({
+  await mountAppShell({
     user,
+    isDemo: false,
     activePage: 'shipments.html',
     title: 'Shipment Details',
     subtitle: 'End-to-end operational overview, AI shelf-life state, GPS trajectory, and event timeline.'

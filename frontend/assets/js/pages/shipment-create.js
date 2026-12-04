@@ -1,15 +1,16 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../../components/shell.js';
+import { mountAppShell } from '../../../components/shell.js';
 import { showAlert } from '../ui.js';
 
 const user = await requireAuth();
 if (user) {
-  renderAppShell({
+  await mountAppShell({
     user,
+    isDemo: false,
     activePage: 'shipment-create.html',
     title: 'Register New Shipment',
-    subtitle: 'Configure commodity profile, route coordinates, and IoT or sensorless monitoring mode.'
+    subtitle: 'Configure commodity profile, Karnataka route coordinates, and IoT or sensorless monitoring mode.'
   });
 
   const alertEl = document.getElementById('create-alert');

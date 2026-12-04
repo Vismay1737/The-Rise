@@ -9,14 +9,14 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="create-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="create-alert" class="cs-alert" hidden></div>
 
-      <section class="cs-card" style="max-width:860px;">
+        <section class="cs-card" style="max-width:860px;">
         <form id="create-shipment-form">
           <div class="cs-grid-2">
             <div class="cs-form-group">
@@ -46,24 +46,24 @@
           <div class="cs-grid-2">
             <div class="cs-form-group">
               <label class="cs-label" for="originName">Origin Name</label>
-              <input class="cs-input" id="originName" value="Salinas Valley Farm, CA" required />
+              <input class="cs-input" id="originName" value="Kundapura Farm Belt, Udupi" required />
             </div>
             <div class="cs-form-group">
               <label class="cs-label" for="destName">Destination Name</label>
-              <input class="cs-input" id="destName" value="San Francisco Distribution, CA" required />
+              <input class="cs-input" id="destName" value="Mangaluru Port Hub, KA" required />
             </div>
             <div class="cs-form-group">
               <label class="cs-label" for="originCoords">Origin Lat, Lng</label>
               <div class="cs-row">
-                <input class="cs-input" id="originLat" type="number" step="any" value="36.6777" required />
-                <input class="cs-input" id="originLng" type="number" step="any" value="-121.6555" required />
+                <input class="cs-input" id="originLat" type="number" step="any" value="13.6316" required />
+                <input class="cs-input" id="originLng" type="number" step="any" value="74.69" required />
               </div>
             </div>
             <div class="cs-form-group">
               <label class="cs-label" for="destCoords">Destination Lat, Lng</label>
               <div class="cs-row">
-                <input class="cs-input" id="destLat" type="number" step="any" value="37.7749" required />
-                <input class="cs-input" id="destLng" type="number" step="any" value="-122.4194" required />
+                <input class="cs-input" id="destLat" type="number" step="any" value="12.9141" required />
+                <input class="cs-input" id="destLng" type="number" step="any" value="74.856" required />
               </div>
             </div>
           </div>
@@ -93,8 +93,8 @@
               <input class="cs-input" id="targetTempC" type="number" step="0.1" required />
             </div>
             <div class="cs-form-group">
-              <label class="cs-label" for="baselinePricePerUnit">Baseline Selling Price / Unit ($)</label>
-              <input class="cs-input" id="baselinePricePerUnit" type="number" step="0.01" min="0" value="2.50" />
+              <label class="cs-label" for="baselinePricePerUnit">Baseline Selling Price / Unit (INR)</label>
+              <input class="cs-input" id="baselinePricePerUnit" type="number" step="0.5" min="0" value="35.00" />
             </div>
           </div>
 
@@ -106,7 +106,9 @@
           <button id="create-btn" class="cs-btn" type="submit">Register Shipment &amp; Sign Genesis Event</button>
         </form>
       </section>
-    </main>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/shipment-create.js"></script>
 </body>

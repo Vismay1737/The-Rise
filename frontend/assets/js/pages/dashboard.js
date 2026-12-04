@@ -233,8 +233,14 @@ if (map) {
         : s.currentRiskLevel === 'MODERATE'
           ? '#FFB547'
           : '#20D6B0';
-    const pts = s.currentLocation ? [s.origin, s.currentLocation, s.destination] : [];
-    bounds.push(...plotRouteAndPoints(map, { origin: s.origin, destination: s.destination, locations: pts, color }));
+    bounds.push(
+      ...plotRouteAndPoints(map, {
+        origin: s.origin,
+        destination: s.destination,
+        currentLocation: s.currentLocation || null,
+        color
+      })
+    );
   }
   fitMapBounds(map, bounds, 24);
 }

@@ -18,7 +18,7 @@ export function renderHeader(headerEl, { title, subtitle, user, isDemo, onSearch
     <div class="cs-header-actions">
       <div class="cs-search-box">
         <span class="cs-search-icon">${iconSvg('search', 14)}</span>
-        <input id="global-search-input" type="search" placeholder="Search shipment ID, commodity..." aria-label="Search shipments" />
+        <input id="global-search-input" type="search" placeholder="Search shipments..." aria-label="Search shipments" />
       </div>
       <span class="cs-badge cs-badge-muted" style="text-transform:none;">${escapeHtml(dateStr)}</span>
       ${isDemo ? '<span class="cs-badge cs-badge-sim">DEMO DATA</span>' : ''}

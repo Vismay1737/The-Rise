@@ -26,8 +26,13 @@ function renderRouting() {
 
   document.getElementById('rt-eta-badge').textContent = `ETA: ${formatDateTime(s.expectedArrivalAt)}`;
 
-  const pts = s.currentLocation ? [s.origin, s.currentLocation, s.destination] : [];
-  plotRouteAndPoints(map, { origin: s.origin, destination: s.destination, locations: pts, color: '#20D6B0', clear: true });
+  plotRouteAndPoints(map, {
+    origin: s.origin,
+    destination: s.destination,
+    currentLocation: s.currentLocation || null,
+    color: '#20D6B0',
+    clear: true
+  });
 
   document.getElementById('rt-summary-card').innerHTML = `
     <div class="cs-card-header">
@@ -46,31 +51,31 @@ function renderRouting() {
 
   const candidates = [
     {
-      name: 'Cooler Express Corridor',
+      name: 'Coastal NH-66 Express (Udupi–Mangaluru)',
       recommended: true,
-      duration: '3.2 hrs',
-      distance: '198 km',
+      duration: '1.8 hrs',
+      distance: '102 km',
       envRisk: 'LOW',
-      freshnessLoss: '-2.1 hrs',
+      freshnessLoss: '-1.4 hrs',
       note: 'Shaded coastal highway with minimal congestion delay'
     },
     {
-      name: 'Direct Highway US-101',
+      name: 'Inland Karkala–Bantwal Route',
       recommended: false,
-      duration: '4.4 hrs',
-      distance: '176 km',
+      duration: '2.9 hrs',
+      distance: '96 km',
       envRisk: 'HIGH',
-      freshnessLoss: '-8.6 hrs',
-      note: 'Shortest distance, but +75 min heat & congestion dwell'
+      freshnessLoss: '-6.2 hrs',
+      note: 'Higher ambient afternoon heat and ghat traffic dwell'
     },
     {
-      name: 'Cold-Hub Relay (San Jose)',
+      name: 'Udupi Coast Cold-Hub Relay',
       recommended: false,
-      duration: '4.1 hrs',
-      distance: '212 km',
+      duration: '2.4 hrs',
+      distance: '114 km',
       envRisk: 'MODERATE',
-      freshnessLoss: '-3.4 hrs',
-      note: 'Allows mid-route cold-storage cross-docking if needed'
+      freshnessLoss: '-2.6 hrs',
+      note: 'Allows mid-route cold-storage cross-docking in Udupi'
     }
   ];
 

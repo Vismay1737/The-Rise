@@ -129,18 +129,18 @@ a:hover { color: var(--cs-freshness-green); }
 
 .cs-header-title h1 {
   margin: 0;
-  font-size: 1.24rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--cs-highlight-gold);
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .cs-header-title p { margin: 0; font-size: 0.75rem; color: var(--cs-text-secondary); }
 
 .cs-header-actions { display: flex; align-items: center; gap: 0.65rem; }
 
-.cs-search-box { position: relative; width: 255px; }
+.cs-search-box { position: relative; width: 220px; }
 .cs-search-box input {
   width: 100%;
   padding: 0.5rem 0.85rem 0.5rem 2.2rem;

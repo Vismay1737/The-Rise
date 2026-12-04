@@ -27,6 +27,7 @@ const SIDEBAR_GROUPS = [
     items: [
       { icon: 'records', label: 'Secure Records', href: 'records.html' },
       { icon: 'analytics', label: 'Analytics', href: 'analytics.html' },
+      { icon: 'cpu', label: 'Admin Console', href: 'admin.html' },
       { icon: 'settings', label: 'Settings', href: 'profile.html' }
     ]
   }

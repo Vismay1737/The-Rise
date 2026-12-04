@@ -144,8 +144,8 @@ document.getElementById('open-create-modal').addEventListener('click', () => {
         <div class="cs-form-group"><label class="cs-label">Monitoring Mode</label><select class="cs-select" id="m-mode"><option value="iot">IoT Sensor Mode</option><option value="sensorless">Sensorless Weather Mode</option></select></div>
         <div class="cs-form-group"><label class="cs-label">Quantity</label><input class="cs-input" id="m-qty" type="number" min="1" value="600" required /></div>
         <div class="cs-form-group"><label class="cs-label">Unit</label><select class="cs-select" id="m-unit"><option value="kg">kg</option><option value="litres">litres</option><option value="MT">MT</option></select></div>
-        <div class="cs-form-group"><label class="cs-label">Origin</label><input class="cs-input" id="m-origin" value="Salinas Valley, CA" required /></div>
-        <div class="cs-form-group"><label class="cs-label">Destination</label><input class="cs-input" id="m-dest" value="San Francisco Hub, CA" required /></div>
+        <div class="cs-form-group"><label class="cs-label">Origin</label><input class="cs-input" id="m-origin" value="Kundapura Farm Belt, Udupi" required /></div>
+        <div class="cs-form-group"><label class="cs-label">Destination</label><input class="cs-input" id="m-dest" value="Mangaluru Central Yard, KA" required /></div>
         <div class="cs-form-group"><label class="cs-label">Transporter</label><input class="cs-input" id="m-trans" value="FrostLine Reefer #12" required /></div>
         <div class="cs-form-group"><label class="cs-label">Target Temp (°C)</label><input class="cs-input" id="m-temp" type="number" step="0.5" value="12" required /></div>
       </div>
@@ -172,8 +172,8 @@ document.getElementById('open-create-modal').addEventListener('click', () => {
                 commodityProfileId: selectedCom._id,
                 quantity: qty,
                 unit,
-                origin: { name: originName, lat: 36.68, lng: -121.65 },
-                destination: { name: destName, lat: 37.77, lng: -122.41 },
+                origin: { name: originName, lat: 13.6316, lng: 74.69 },
+                destination: { name: destName, lat: 12.9141, lng: 74.856 },
                 expectedArrivalAt: new Date(Date.now() + 10 * 3600000).toISOString(),
                 monitoringMode: mode,
                 storageConfig: { targetTempC: targetTemp }
@@ -196,8 +196,8 @@ document.getElementById('open-create-modal').addEventListener('click', () => {
           commodityName: selectedCom.name,
           quantity: qty,
           unit,
-          origin: { name: originName, lat: 36.68, lng: -121.65 },
-          destination: { name: destName, lat: 37.77, lng: -122.41 },
+          origin: { name: originName, lat: 13.6316, lng: 74.69 },
+          destination: { name: destName, lat: 12.9141, lng: 74.856 },
           transporterName: document.getElementById('m-trans').value.trim(),
           monitoringMode: mode,
           status: 'created',

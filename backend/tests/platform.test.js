@@ -107,8 +107,8 @@ describe('COLD SIGHT Full Backend Integration & Security Suite', () => {
         commodityProfileId: tomatoProfileId,
         quantity: 500,
         unit: 'kg',
-        origin: { name: 'Origin Farm', lat: 36.7, lng: -121.6 },
-        destination: { name: 'City Market', lat: 37.7, lng: -122.4 },
+        origin: { name: 'Kundapura Farm, Udupi', lat: 13.6316, lng: 74.69 },
+        destination: { name: 'Mangaluru Market, KA', lat: 12.9141, lng: 74.856 },
         expectedArrivalAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString(),
         monitoringMode: 'iot',
         deviceId: devRes.body.data.device._id,
@@ -134,8 +134,8 @@ describe('COLD SIGHT Full Backend Integration & Security Suite', () => {
         temperatureC: 23.5,
         humidityPct: 72,
         doorOpen: true,
-        lat: 37.1,
-        lng: -121.9,
+        lat: 13.3409,
+        lng: 74.7421,
         isSimulated: true
       });
     expect(ingestRes.statusCode).toBe(201);
@@ -173,7 +173,7 @@ describe('COLD SIGHT Full Backend Integration & Security Suite', () => {
       .set('Authorization', `Bearer ${operatorToken}`)
       .send({
         name: 'Test Chill Facility',
-        location: { address: '100 Ice Rd', city: 'Fresno', lat: 36.73, lng: -119.78 },
+        location: { address: '100 Coastal Hwy, Udupi', city: 'Kundapura', lat: 13.6316, lng: 74.69 },
         supportedCommodities: ['Tomato'],
         storageType: 'chilled',
         temperatureRange: { min: 10, max: 13 },

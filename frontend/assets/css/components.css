@@ -265,17 +265,19 @@
 .cs-alert-warn { background: var(--cs-tint-amber); border-color: rgba(255,181,71,0.32); color: var(--cs-warning-amber); }
 .cs-alert-error { background: var(--cs-tint-red); border-color: rgba(255,98,107,0.32); color: var(--cs-critical-red); }
 
-.cs-map-box { position: relative; width: 100%; height: 300px; border-radius: var(--cs-radius-sm); border: 1px solid var(--cs-border); background: var(--cs-bg-main); overflow: hidden; }
+.cs-map-box { position: relative; width: 100%; height: 300px; border-radius: var(--cs-radius-sm); border: 1px solid var(--cs-border); background: #101719; overflow: hidden; }
 .cs-chart-box { position: relative; height: 245px; width: 100%; }
-.cs-map-box .maplibregl-map { font-family: var(--cs-font-sans); }
+.cs-map-box .maplibregl-map { font-family: var(--cs-font-sans); background: #101719; }
+.cs-map-box .maplibregl-canvas { filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(92%); }
 .cs-map-box .maplibregl-popup-content { background: var(--cs-bg-elevated); color: var(--cs-text-primary); border: 1px solid var(--cs-border-strong); border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.76rem; box-shadow: var(--cs-shadow-elevated); }
 .cs-map-box .maplibregl-popup-tip { border-top-color: var(--cs-bg-elevated); border-bottom-color: var(--cs-bg-elevated); }
 .cs-map-box .maplibregl-popup-close-button { color: var(--cs-text-secondary); padding: 2px 6px; }
 .cs-map-box .maplibregl-ctrl-group { background: var(--cs-bg-card); border: 1px solid var(--cs-border); }
 .cs-map-box .maplibregl-ctrl-group button + button { border-top: 1px solid var(--cs-border); }
 .cs-map-box .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(0.9); }
-.cs-map-box .maplibregl-ctrl-attrib { background: rgba(16,23,25,0.72); color: var(--cs-text-secondary); font-size: 10px; }
-.cs-map-box .maplibregl-ctrl-attrib a { color: var(--cs-primary-green); }
+.cs-map-box .maplibregl-ctrl-attrib { background: rgba(16,23,25,0.86) !important; color: var(--cs-text-secondary) !important; font-size: 10px !important; }
+.cs-map-box .maplibregl-ctrl-attrib a { color: var(--cs-primary-green) !important; }
+.cs-map-box .maplibregl-ctrl-attrib-button { background-color: rgba(29,43,46,0.9) !important; color: var(--cs-text-primary) !important; }
 
 /* AI Assistant */
 .cs-chat-box { display: flex; flex-direction: column; flex-shrink: 0; background: var(--cs-bg-card); border: 1px solid var(--cs-border); border-radius: var(--cs-radius-md); overflow: hidden; }
