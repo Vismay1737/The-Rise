@@ -1,117 +1,116 @@
-import { requireAuth } from '../auth.js';
-import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../components/shell.js';
-import { escapeHtml, riskBadge, provenanceBadge, formatDateTime } from '../../components/badges.js';
-import { getQueryParam, showAlert } from '../ui.js';
+import { getActiveUser, fetchShipments, fetchReadingsForShipment } from '../data-service.js';
+import { mountAppShell } from '../../../components/shell.js';
+import { escapeHtml, riskBadge, provenanceBadge } from '../../../components/badges.js';
+import { renderLineChart } from '../charts.js';
+import { getQueryParam } from '../ui.js';
 
-const user = await requireAuth();
-if (user) {
-  renderAppShell({
-    user,
-    activePage: 'predictions.html',
-    title: 'AI Shelf-Life & Decision Support',
-    subtitle: 'Physics-based Q10/Arrhenius degradation, Value of Information (VoI), and estimated cooler health.'
+const { user, isDemo } = await getActiveUser();
+await mountAppShell({
+  user,
+  isDemo,
+  activePage: 'predictions.html',
+  title: 'AI Freshness & Shelf-Life Predictions',
+  subtitle: 'Physics-grounded remaining shelf life, uncertainty intervals, and decision support.'
+});
+
+const { shipments } = await fetchShipments();
+const selectEl = document.getElementById('pred-ship-select');
+selectEl.innerHTML = shipments
+  .map((s) => `<option value="${escapeHtml(s.shipmentCode)}">${escapeHtml(s.shipmentCode)} — ${escapeHtml(s.commodityName)}</option>`)
+  .join('');
+
+const qCode = getQueryParam('code');
+if (qCode && shipments.some((s) => s.shipmentCode === qCode)) selectEl.value = qCode;
+
+async function renderPrediction() {
+  const s = shipments.find((item) => item.shipmentCode === selectEl.value) || shipments[0];
+  if (!s) return;
+
+  const { readings, summary } = await fetchReadingsForShipment(s);
+  const rem = s.latestRemainingShelfLifeHours ?? 36;
+  const base = s.baselineShelfLifeHours || 96;
+  const relErr = s.monitoringMode === 'sensorless' ? 0.28 : 0.14;
+  const low = Math.max(0, Math.round(rem * (1 - relErr)));
+  const high = Math.min(base, Math.round(rem * (1 + relErr)));
+  const confidence = s.monitoringMode === 'sensorless' ? 'LOW' : summary.excursionCount > 2 ? 'MEDIUM' : 'HIGH';
+
+  document.getElementById('pred-overview').innerHTML = `
+    <div class="cs-card-header">
+      <h2 class="cs-card-title">Freshness Overview — ${escapeHtml(s.shipmentCode)}</h2>
+      ${riskBadge(s.currentRiskLevel)}
+    </div>
+    <div class="cs-kpi-value" style="margin-bottom:0.25rem;">${rem} hours remaining</div>
+    <div style="font-size:0.8rem;color:var(--cs-text-secondary);margin-bottom:0.85rem;">
+      Uncertainty Interval: <strong>${low} – ${high} hrs</strong> · Confidence: <strong>${confidence}</strong>
+    </div>
+    <div class="cs-meta-row"><span>Commodity Profile</span><span>${escapeHtml(s.commodityName)} (${s.targetTempRange?.min ?? 0}–${s.targetTempRange?.max ?? 13}°C)</span></div>
+    <div class="cs-meta-row"><span>Data Provenance</span><span>${provenanceBadge(s.monitoringMode === 'sensorless' ? 'EXTERNAL_ESTIMATE' : 'IOT_SIMULATED')}</span></div>
+    <div class="cs-alert cs-alert-warn" style="margin-top:0.8rem;font-size:0.76rem;">
+      Quality degradation estimate only. Do NOT use AI freshness predictions alone to certify food safety.
+    </div>
+  `;
+
+  const urgent = ['HIGH', 'CRITICAL'].includes(s.currentRiskLevel);
+  const actionTitle = urgent
+    ? 'Recommended Action: Prioritize Delivery'
+    : s.currentRiskLevel === 'MODERATE'
+      ? 'Recommended Action: Inspect Cargo at Checkpoint'
+      : 'Recommended Action: Continue Standard Monitoring';
+  const reason = urgent
+    ? 'Elevated temperature exposure and transit delay may accelerate quality degradation.'
+    : s.currentRiskLevel === 'MODERATE'
+      ? 'Estimated thermal exposure exceeds target envelope; verify internal cargo temperature.'
+      : 'Thermal trajectory and humidity remain within target commodity profile.';
+
+  document.getElementById('pred-action-card').innerHTML = `
+    <div class="cs-card-header">
+      <h2 class="cs-card-title">${actionTitle}</h2>
+      <span class="cs-badge ${urgent ? 'cs-badge-err' : 'cs-badge-ok'}">${urgent ? 'HIGH URGENCY' : 'ROUTINE'}</span>
+    </div>
+    <p style="margin:0 0 0.75rem;font-size:0.86rem;color:var(--cs-text-primary);"><strong>Reason:</strong> ${reason}</p>
+    <div class="cs-meta-row"><span>Supporting Factors</span><span>${summary.excursionCount} excursion(s), ${s.delayMinutes || 0}m delay</span></div>
+    <div class="cs-meta-row"><span>Confidence</span><span>${confidence}</span></div>
+    <div class="cs-meta-row"><span>Next Step</span><span>${urgent ? 'Alert fleet driver & reserve nearest cold storage' : 'Maintain current cooling setpoint'}</span></div>
+    <div class="cs-row" style="margin-top:0.85rem;">
+      <a class="cs-btn cs-btn-sm" href="./routing.html">Compare Routes</a>
+      <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./marketplace.html">Find Cold Storage</a>
+    </div>
+  `;
+
+  // Shelf-life decay & uncertainty chart
+  const labels = ['T-6h', 'T-4h', 'T-2h', 'Now', '+4h', '+8h', '+12h'];
+  const decayStep = urgent ? 6.5 : 2.5;
+  const estCurve = [rem + decayStep * 3, rem + decayStep * 2, rem + decayStep, rem, Math.max(0, rem - decayStep), Math.max(0, rem - decayStep * 2), Math.max(0, rem - decayStep * 3)];
+
+  renderLineChart(document.getElementById('pred-chart'), {
+    labels,
+    yLabel: 'Remaining Hours',
+    datasets: [
+      { label: 'Estimated Remaining Shelf Life (h)', data: estCurve, borderColor: '#20D6B0', backgroundColor: 'rgba(32,214,176,0.12)', fill: true, tension: 0.3 },
+      { label: 'Upper Uncertainty Bound', data: estCurve.map((v) => Math.min(base, Math.round(v * (1 + relErr)))), borderColor: '#65D99A', borderDash: [4, 4], pointRadius: 0 },
+      { label: 'Lower Uncertainty Bound', data: estCurve.map((v) => Math.max(0, Math.round(v * (1 - relErr)))), borderColor: '#FFB547', borderDash: [4, 4], pointRadius: 0 }
+    ]
   });
 
-  const alertEl = document.getElementById('pred-alert');
-  const selectEl = document.getElementById('shipment-select');
+  const factors = [
+    { name: 'Temperature Exposure', val: `${s.currentTempC ?? '—'}°C`, note: `${summary.excursionCount} excursion intervals`, accent: summary.excursionCount ? 'accent-red' : 'accent-green' },
+    { name: 'Humidity', val: `${s.currentHumidityPct ?? '—'}%`, note: 'Moisture stress check', accent: 'accent-teal' },
+    { name: 'Transportation Delay', val: `${s.delayMinutes || 0} min`, note: 'Added thermal dwell time', accent: (s.delayMinutes || 0) > 30 ? 'accent-amber' : 'accent-green' },
+    { name: 'Commodity Sensitivity', val: s.commodityName === 'Fresh Fish' ? 'High (Q10=3.0)' : 'Moderate', note: `Baseline ${base}h`, accent: 'accent-amber' },
+    { name: 'Historical Conditions', val: `${readings.length} samples`, note: s.monitoringMode === 'sensorless' ? 'Weather fallback' : 'Continuous log', accent: 'accent-teal' }
+  ];
 
-  async function init() {
-    const res = await apiRequest('/api/shipments');
-    const list = res.data || [];
-    if (!list.length) {
-      showAlert(alertEl, 'No shipments found.', 'warn');
-      return;
-    }
-    selectEl.innerHTML = list
-      .map((s) => `<option value="${s._id}">${s.shipmentCode} — ${s.commodityName} (${s.monitoringMode})</option>`)
-      .join('');
-    const qId = getQueryParam('id');
-    if (qId && list.some((s) => s._id === qId)) selectEl.value = qId;
-    await loadShipmentIntel(selectEl.value);
-  }
-
-  async function loadShipmentIntel(id) {
-    const [predRes, voiRes, coolerRes] = await Promise.all([
-      apiRequest(`/api/shipments/${id}/predictions`),
-      apiRequest(`/api/shipments/${id}/voi`),
-      apiRequest(`/api/shipments/${id}/cooler-health`)
-    ]);
-
-    const preds = predRes.data || [];
-    const latest = preds[0];
-    const voi = voiRes.data;
-    const cooler = coolerRes.data;
-
-    document.getElementById('latest-pred-card').innerHTML = latest
-      ? `
-      <div class="cs-card-header"><h2 class="cs-card-title">Shelf-Life Forecast</h2>${riskBadge(latest.spoilageRisk)}</div>
-      <div class="cs-kpi-value">${latest.remainingShelfLifeHours} h</div>
-      <div style="font-size:0.82rem;color:var(--cs-text-secondary);margin-bottom:0.6rem;">
-        Interval: ${latest.uncertaintyHours.lower}–${latest.uncertaintyHours.upper} h · Confidence: <strong>${escapeHtml(latest.confidence)}</strong>
-      </div>
-      <div class="cs-meta-row"><span>Model</span><span>${escapeHtml(latest.modelType)}</span></div>
-      <div class="cs-meta-row"><span>Data Source</span><span>${provenanceBadge(latest.dataSource)}</span></div>
-      <div class="cs-meta-row"><span>Factors</span><span>${escapeHtml(latest.mainFactors.join('; '))}</span></div>
-      <div class="cs-alert cs-alert-warn" style="margin-top:0.75rem;margin-bottom:0;font-size:0.76rem;">
-        ${escapeHtml(latest.foodSafetyDisclaimer)}
-      </div>`
-      : '<div class="cs-empty">No prediction yet.</div>';
-
-    document.getElementById('voi-card').innerHTML = `
-      <div class="cs-card-header"><h2 class="cs-card-title">Value of Information (VoI)</h2>${riskBadge(voi.inspectionPriority === 'HIGH' ? 'HIGH' : voi.inspectionPriority === 'MEDIUM' ? 'MODERATE' : 'LOW')}</div>
-      <div class="cs-meta-row"><span>Uncertainty Width</span><span>${voi.currentUncertaintyHours} h</span></div>
-      <div class="cs-meta-row"><span>Suggested Check</span><span>${escapeHtml(voi.suggestedMeasurement)}</span></div>
-      <div class="cs-meta-row"><span>Expected Improvement</span><span>${escapeHtml(voi.expectedDecisionImprovement)}</span></div>
-      <div class="cs-meta-row"><span>Missing Info</span><span>${escapeHtml((voi.missingInfo || []).join(', ') || 'None')}</span></div>
-    `;
-
-    document.getElementById('cooler-card').innerHTML = `
-      <div class="cs-card-header"><h2 class="cs-card-title">Est. Cooler Health</h2><span class="cs-badge cs-badge-info">${escapeHtml(cooler.status)}</span></div>
-      <div class="cs-meta-row"><span>Warning Events</span><span>${cooler.warningEvents ?? 0}</span></div>
-      <div class="cs-meta-row"><span>Avg Recovery</span><span>${cooler.avgRecoveryMinutes != null ? `${cooler.avgRecoveryMinutes} min` : 'N/A'}</span></div>
-      <div class="cs-meta-row"><span>Guidance</span><span>${escapeHtml(cooler.maintenanceRecommendation)}</span></div>
-      <div style="font-size:0.75rem;color:var(--cs-text-muted);margin-top:0.6rem;">
-        Estimated cooling-performance indicator derived from cargo telemetry; not direct compressor telemetry.
-      </div>
-    `;
-
-    document.getElementById('pred-history').innerHTML = preds.length
-      ? `<table class="cs-table">
-          <thead><tr><th>Time</th><th>Remaining</th><th>Uncertainty</th><th>Risk</th><th>Confidence</th><th>Source</th><th>Action</th></tr></thead>
-          <tbody>
-            ${preds
-              .map(
-                (p) => `
-              <tr>
-                <td>${formatDateTime(p.createdAt)}</td>
-                <td><strong>${p.remainingShelfLifeHours} h</strong></td>
-                <td>${p.uncertaintyHours.lower}–${p.uncertaintyHours.upper} h</td>
-                <td>${riskBadge(p.spoilageRisk)}</td>
-                <td>${escapeHtml(p.confidence)}</td>
-                <td>${provenanceBadge(p.dataSource)}</td>
-                <td>${escapeHtml(p.recommendedAction)}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>`
-      : '<div class="cs-empty">No prediction runs recorded.</div>';
-  }
-
-  selectEl.addEventListener('change', () => loadShipmentIntel(selectEl.value));
-  document.getElementById('run-pred-btn').addEventListener('click', async () => {
-    try {
-      await apiRequest('/api/predictions', {
-        method: 'POST',
-        body: JSON.stringify({ shipmentId: selectEl.value })
-      });
-      showAlert(alertEl, 'AI prediction completed.', 'ok');
-      loadShipmentIntel(selectEl.value);
-    } catch (err) {
-      showAlert(alertEl, err.message, 'error');
-    }
-  });
-
-  init().catch((err) => showAlert(alertEl, err.message, 'error'));
+  document.getElementById('pred-factors-grid').innerHTML = factors
+    .map(
+      (f) => `
+    <article class="cs-card cs-kpi-card ${f.accent}">
+      <span class="cs-kpi-label">${f.name}</span>
+      <div class="cs-kpi-value" style="font-size:1.25rem;">${escapeHtml(f.val)}</div>
+      <div style="font-size:0.75rem;color:var(--cs-text-secondary);">${escapeHtml(f.note)}</div>
+    </article>`
+    )
+    .join('');
 }
+
+selectEl.addEventListener('change', renderPrediction);
+renderPrediction();

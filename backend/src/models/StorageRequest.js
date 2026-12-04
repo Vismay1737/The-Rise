@@ -13,6 +13,7 @@ const storageRequestSchema = new mongoose.Schema(
     durationDays: { type: Number, required: true, min: 1 },
     notes: { type: String, maxlength: 500, default: '' },
     status: { type: String, enum: REQUEST_STATUSES, default: 'pending' },
+    isDemoData: { type: Boolean, default: false, index: true },
     operatorResponse: { type: String, maxlength: 500, default: '' }
   },
   { timestamps: true }

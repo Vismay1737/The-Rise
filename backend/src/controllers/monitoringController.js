@@ -75,6 +75,16 @@ async function ingestReading(req, res, next) {
       return next(new AppError('No shipment assigned to this IoT device', 404, 'SHIPMENT_NOT_FOUND'));
     }
 
+    if (device.isDemoData && !shipment.isDemoData) {
+      return next(
+        new AppError(
+          'Demo IoT devices are isolated and cannot ingest readings into non-demo shipments',
+          403,
+          'DEMO_ISOLATION_VIOLATION'
+        )
+      );
+    }
+
     const profile = await CommodityProfile.findById(shipment.commodityProfileId);
     if (!profile) {
       return next(new AppError('Shipment commodity profile missing', 500, 'PROFILE_MISSING'));
@@ -94,6 +104,7 @@ async function ingestReading(req, res, next) {
       batteryPct: req.body.batteryPct ?? null,
       recordedAt,
       dataSource,
+      isDemoData: Boolean(shipment.isDemoData),
       isValid: true
     });
 

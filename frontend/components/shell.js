@@ -1,91 +1,45 @@
-import { escapeHtml } from './badges.js';
-import { iconSvg } from './icons.js';
-import { logoutAndRedirect } from '../assets/js/auth.js';
+import { renderSidebar } from './sidebar.js';
+import { renderHeader } from './header.js';
+import { renderRightIntelligencePanel } from './ai-assistant.js';
 
-const NAV_ITEMS = [
-  { section: 'Operations', icon: 'dashboard', label: 'Dashboard', href: 'dashboard.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Operations', icon: 'shipments', label: 'Shipments', href: 'shipments.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Operations', icon: 'create', label: 'Create Shipment', href: 'shipment-create.html', roles: ['farmer', 'admin'] },
-  { section: 'Monitoring & AI', icon: 'monitoring', label: 'Live Monitoring', href: 'monitoring.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Monitoring & AI', icon: 'predictions', label: 'AI Predictions', href: 'predictions.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Monitoring & AI', icon: 'alerts', label: 'Alerts Center', href: 'alerts.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Logistics & Value', icon: 'routing', label: 'Freshness Routing', href: 'routing.html', roles: ['farmer', 'transporter', 'admin'] },
-  { section: 'Logistics & Value', icon: 'pricing', label: 'Dynamic Pricing', href: 'pricing.html', roles: ['farmer', 'admin'] },
-  { section: 'Logistics & Value', icon: 'marketplace', label: 'Cold Marketplace', href: 'marketplace.html', roles: ['farmer', 'warehouse_operator', 'admin'] },
-  { section: 'Trust & Insights', icon: 'records', label: 'Secure Records', href: 'records.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Trust & Insights', icon: 'trust', label: 'Trust Reports', href: 'trust-report.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Trust & Insights', icon: 'analytics', label: 'Analytics', href: 'analytics.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Account', icon: 'profile', label: 'Profile', href: 'profile.html', roles: ['farmer', 'transporter', 'warehouse_operator', 'admin'] },
-  { section: 'Account', icon: 'admin', label: 'Admin Panel', href: 'admin.html', roles: ['admin'] }
-];
+export async function mountAppShell({ user, isDemo = false, activePage, title, subtitle = '', onSearch = null }) {
+  const sidebarEl = document.getElementById('sidebar');
+  const headerEl = document.getElementById('app-header');
+  const intelEl = document.getElementById('intel-panel');
 
-function initials(name) {
-  return String(name || 'CS')
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('');
+  renderSidebar(sidebarEl, { user, activePage });
+  renderHeader(headerEl, { title, subtitle, user, isDemo, onSearch });
+
+  // Inject compact global DEMO MODE banner on pages other than demo.html (which renders the full control bar)
+  if (activePage !== 'demo.html' && headerEl && !document.getElementById('global-demo-strip')) {
+    const strip = document.createElement('div');
+    strip.id = 'global-demo-strip';
+    strip.style.cssText =
+      'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;padding:0.4rem 0.85rem;margin:0 0 0.5rem;background:var(--cs-bg-card);border:1px solid rgba(32,214,176,0.22);border-radius:var(--cs-radius-sm);font-size:0.75rem;';
+    strip.innerHTML = `
+      <div class="cs-row" style="gap:0.5rem;">
+        <span class="cs-badge cs-badge-sim"><span class="cs-dot"></span>DEMO MODE</span>
+        <span style="color:var(--cs-text-secondary);">Synthetic Coastal Karnataka telemetry, buyers &amp; illustrative INR market prices active.</span>
+      </div>
+      <div class="cs-row" style="gap:0.4rem;">
+        <a href="./demo.html" class="cs-btn cs-btn-secondary cs-btn-sm">Live Demo Controls &amp; Rescue Map</a>
+      </div>
+    `;
+    headerEl.insertAdjacentElement('afterend', strip);
+  }
+
+  await renderRightIntelligencePanel(intelEl);
 }
 
 export function renderAppShell({ user, activePage, title, subtitle = '' }) {
-  const topbar = document.getElementById('topbar');
-  const sidebar = document.getElementById('sidebar');
-  const headerEl = document.getElementById('page-header');
-
-  if (topbar) {
-    topbar.innerHTML = `
-      <div class="cs-row">
-        <button id="menu-toggle-btn" class="cs-menu-toggle" type="button">Menu</button>
-        <a class="cs-brand" href="./dashboard.html">
-          <span class="cs-brand-mark">CS</span>
-          <span>
-            <span class="cs-brand-title">COLD SIGHT</span>
-            <span class="cs-brand-tagline">See the Risk. Save the Freshness.</span>
-          </span>
-        </a>
-      </div>
-      <div class="cs-row">
-        ${
-          user
-            ? `<span class="cs-badge cs-badge-ok"><span class="cs-dot"></span>${escapeHtml(user.role.replace('_', ' '))}</span>
-               <span class="cs-user-chip">
-                 <span class="cs-avatar">${escapeHtml(initials(user.name))}</span>
-                 <span style="font-size:0.83rem;font-weight:600;color:#e2e8f0;">${escapeHtml(user.name)}</span>
-               </span>
-               <button id="logout-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Logout</button>`
-            : `<a href="./login.html" class="cs-btn cs-btn-sm">Sign In</a>`
-        }
-      </div>
-    `;
-    document.getElementById('logout-btn')?.addEventListener('click', logoutAndRedirect);
-    document.getElementById('menu-toggle-btn')?.addEventListener('click', () => {
-      sidebar?.classList.toggle('open');
-    });
-  }
-
-  if (sidebar && user) {
-    let lastSection = '';
-    const html = [];
-    for (const item of NAV_ITEMS) {
-      if (!item.roles.includes(user.role)) continue;
-      if (item.section !== lastSection) {
-        lastSection = item.section;
-        html.push(`<div class="cs-nav-section">${escapeHtml(item.section)}</div>`);
-      }
-      const isActive = activePage === item.href ? 'active' : '';
-      html.push(
-        `<a class="cs-nav-link ${isActive}" href="./${item.href}">${iconSvg(item.icon, 16)}<span>${escapeHtml(item.label)}</span></a>`
-      );
-    }
-    sidebar.innerHTML = html.join('');
-  }
-
-  if (headerEl && title) {
-    headerEl.innerHTML = `
-      <div>
-        <h1>${escapeHtml(title)}</h1>
-        ${subtitle ? `<p class="cs-page-subtitle">${escapeHtml(subtitle)}</p>` : ''}
-      </div>
-    `;
+  const sidebarEl = document.getElementById('sidebar');
+  const topbarEl = document.getElementById('topbar');
+  const headerEl = document.getElementById('app-header') || document.getElementById('page-header');
+  renderSidebar(sidebarEl, { user, activePage });
+  if (topbarEl && !document.getElementById('app-header')) {
+    topbarEl.className = 'cs-header';
+    renderHeader(topbarEl, { title, subtitle, user, isDemo: false });
+  } else if (headerEl) {
+    headerEl.innerHTML = `<div><h1 style="margin:0;font-size:1.15rem;">${title}</h1><p style="margin:0;font-size:0.78rem;color:var(--cs-text-secondary);">${subtitle}</p></div>`;
   }
 }

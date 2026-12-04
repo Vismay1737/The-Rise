@@ -3,40 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alerts Center — COLD SIGHT</title>
+  <title>Alerts — COLD SIGHT</title>
   <link rel="stylesheet" href="./assets/css/variables.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="alerts-banner" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="alerts-banner" class="cs-alert" hidden></div>
 
-      <section class="cs-card" style="margin-bottom:1rem;">
-        <div class="cs-row">
-          <select id="sev-filter" class="cs-select" style="width:auto;">
-            <option value="">All Severities</option>
-            <option value="CRITICAL">CRITICAL</option>
-            <option value="HIGH">HIGH</option>
-            <option value="WARNING">WARNING</option>
-            <option value="INFO">INFO</option>
-          </select>
-          <select id="ack-filter" class="cs-select" style="width:auto;">
-            <option value="">All Statuses</option>
-            <option value="false">Unacknowledged Only</option>
-            <option value="true">Acknowledged</option>
-          </select>
-        </div>
-      </section>
+        <section class="cs-card" style="padding:0.85rem 1.1rem;">
+          <div class="cs-row" style="justify-content:space-between;">
+            <div class="cs-tabs" id="alert-cat-tabs">
+              <button class="cs-tab-btn active" data-cat="ALL" type="button">All</button>
+              <button class="cs-tab-btn" data-cat="CRITICAL" type="button">Critical</button>
+              <button class="cs-tab-btn" data-cat="WARNING" type="button">Warning</button>
+              <button class="cs-tab-btn" data-cat="INFO" type="button">Information</button>
+              <button class="cs-tab-btn" data-cat="RESOLVED" type="button">Resolved</button>
+            </div>
+            <span id="alerts-count" style="font-size:0.78rem;color:var(--cs-text-secondary);"></span>
+          </div>
+        </section>
 
-      <section class="cs-card">
-        <div class="cs-table-wrap" id="alerts-table"></div>
-      </section>
-    </main>
+        <section id="alerts-grid" class="cs-stack"></section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/alerts.js"></script>
 </body>

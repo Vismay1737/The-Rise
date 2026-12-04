@@ -22,6 +22,7 @@ const alertSchema = new mongoose.Schema(
     triggerValue: { type: Number, default: null },
     thresholdValue: { type: Number, default: null },
     dataSource: { type: String, default: 'SYSTEM' },
+    isDemoData: { type: Boolean, default: false, index: true },
     acknowledged: { type: Boolean, default: false },
     acknowledgedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     acknowledgedAt: { type: Date, default: null }

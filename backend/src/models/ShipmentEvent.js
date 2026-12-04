@@ -18,6 +18,7 @@ const shipmentEventSchema = new mongoose.Schema(
     actorId: { type: String, required: true },
     actorRole: { type: String, required: true },
     provenance: { type: String, enum: EVENT_PROVENANCES, default: 'VERIFIED_SYSTEM' },
+    isDemoData: { type: Boolean, default: false, index: true },
     eventData: { type: mongoose.Schema.Types.Mixed, required: true },
     previousEventHash: { type: String, required: true },
     currentEventHash: { type: String, required: true },

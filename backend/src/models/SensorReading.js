@@ -14,6 +14,8 @@ const sensorReadingSchema = new mongoose.Schema(
     recordedAt: { type: Date, required: true },
     ingestedAt: { type: Date, default: Date.now },
     dataSource: { type: String, enum: SENSOR_SOURCES, required: true },
+    sensorType: { type: String, default: 'ESP32_SHT31' },
+    isDemoData: { type: Boolean, default: false, index: true },
     isValid: { type: Boolean, default: true },
     validationNotes: { type: String, default: '' }
   },

@@ -1,7 +1,7 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../components/shell.js';
-import { escapeHtml, formatDateTime } from '../../components/badges.js';
+import { renderAppShell } from '../../../components/shell.js';
+import { escapeHtml, formatDateTime } from '../../../components/badges.js';
 import { showAlert } from '../ui.js';
 
 const user = await requireAuth();

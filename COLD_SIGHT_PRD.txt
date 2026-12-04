@@ -1,0 +1,300 @@
+================================================================================
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+COLD SIGHT — AI-POWERED INTELLIGENT COLD-CHAIN MANAGEMENT SYSTEM
+Tagline: See the Risk. Save the Freshness.
+================================================================================
+
+Document Version : 1.0
+Product Name     : COLD SIGHT
+Workspace        : Cold Sight
+Last Updated     : 2026-12-04
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & VISION
+--------------------------------------------------------------------------------
+COLD SIGHT is an intelligent cold-chain monitoring, predictive shelf-life
+estimation, logistics decision-support, cold-storage marketplace, and
+tamper-evident traceability platform built to reduce post-harvest food losses.
+
+Rather than functioning as a static CRUD dashboard, COLD SIGHT integrates:
+- IoT and sensorless environmental monitoring
+- Commodity-specific physics-based degradation analytics (Q10 + Arrhenius)
+- Actionable logistics recommendations, Value of Information (VoI), and routing
+- Cold-storage facility matching and rental requests
+- Tamper-evident SHA-256 hash-chained and Ed25519-signed shipment histories
+
+Core Five Questions Answered by the System:
+1. What is happening to the shipment?
+2. How much estimated shelf life remains?
+3. Is the shipment experiencing environmental risk?
+4. What action should the user take?
+5. Can the shipment's recorded history be trusted?
+
+Epistemic & Provenance Principle:
+The platform strictly separates and labels:
+- Live physical sensor measurements (IOT_MEASURED)
+- Simulator-generated telemetry (IOT_SIMULATED)
+- External weather and route exposure estimates (EXTERNAL_ESTIMATE / SIMULATED_FALLBACK)
+- AI-generated predictions (AI_PREDICTION / AI_GENERATED)
+- Verified system ledger events (VERIFIED_SYSTEM)
+
+Estimated or simulated values must never be presented as physical cargo
+measurements. Food quality degradation estimates must never be used alone to
+certify food safety.
+
+--------------------------------------------------------------------------------
+2. TARGET USERS & ROLE-BASED ACCESS CONTROL (RBAC)
+--------------------------------------------------------------------------------
+All permissions are enforced on the Express.js backend via JWT authentication,
+role middleware, and resource ownership checks:
+
+1. Farmer (role: farmer)
+   - Register and view own shipments
+   - View shipment freshness, shelf-life estimates, and risk alerts
+   - Browse/filter cold-storage facilities and submit rental requests
+   - View dynamic selling-price recommendations and trust reports
+
+2. Transporter (role: transporter)
+   - View assigned shipments
+   - Update shipment transit status, delay minutes, and location coordinates
+   - Monitor cargo conditions and route comparisons
+   - Receive and acknowledge thermal/excursion alerts
+
+3. Warehouse Operator (role: warehouse_operator)
+   - Register and manage own cold-storage facilities and available capacity
+   - Approve or reject incoming farmer storage rental requests
+   - Monitor stored commodity requirements and shipment statuses
+
+4. Administrator (role: admin)
+   - Manage user accounts, roles, and active status
+   - Configure commodity degradation profiles and alert thresholds
+   - Monitor all shipments, analytics, security audit logs, and system health
+
+--------------------------------------------------------------------------------
+3. SUPPORTED COMMODITIES & CONFIGURABLE PROFILES
+--------------------------------------------------------------------------------
+Commodity parameters are stored independently in MongoDB (CommodityProfile) so
+administrators can configure them without hardcoding one universal temperature
+or shelf-life threshold.
+
+Default Illustrative Profiles (labeled isIllustrativeDefault=true until
+validated against food-science references):
+- Tomato (Fruit, Roma / Vine-Ripened): 10-13 C, 85-95% RH, 240h baseline, Q10=2.1
+- Banana (Fruit, Cavendish Green-Stage): 13-14.5 C, 85-95% RH, 336h baseline, Q10=2.3
+- Mango (Fruit, Alphonso / Kent): 10-13 C, 85-90% RH, 288h baseline, Q10=2.2
+- Leafy Vegetables (Vegetable, Spinach / Romaine): 0-2 C, 95-98% RH, 168h baseline, Q10=2.6
+- Fresh Fish (Fish, Chilled Marine Fillet): 0-2 C, 72h baseline, Q10=3.0
+- Chilled Pasteurized Milk (Dairy, Whole Pasteurized): 1-4 C, 144h baseline, Q10=2.8
+
+Each profile captures:
+- Recommended temperature range (min, max)
+- Recommended humidity range (applicable flag, min, max)
+- Baseline shelf life (hours) and reference temperature (C)
+- Q10 factor, Arrhenius activation energy (J/mol), temperature & humidity sensitivities
+- Excursion thresholds (warningTempC, criticalTempC, maxExcursionMinutes)
+
+--------------------------------------------------------------------------------
+4. OPERATING MODES
+--------------------------------------------------------------------------------
+4.1 IoT Mode
+- Hardware support: ESP32 + DHT22 temperature/humidity sensor, optional DS18B20
+  secondary probe, optional door-open reed switch, and GPS coordinates.
+- Ingestion: Authenticated HTTP POST /api/sensors/ingest using X-Device-Id and
+  SHA-256 hashed X-Device-Key.
+- Capabilities: Records timestamped temperature/humidity/door-open state,
+  detects warning/critical and prolonged excursions, tracks cooling recovery,
+  updates device online/stale connectivity, and feeds validated readings into
+  the AI shelf-life prediction engine.
+- Simulator: Python telemetry simulator (iot/simulator/sensor_simulator.py)
+  generates realistic timestamped temperature, humidity, door-open events,
+  cooling recovery curves, and interpolated GPS tagged IOT_SIMULATED.
+
+4.2 Sensorless Mode
+- Inputs: Origin/destination coordinates, transit/delay duration, external
+  weather API (Open-Meteo, with deterministic SIMULATED_FALLBACK when offline),
+  and commodity profile.
+- Estimates internal cargo thermal exposure using insulation damping and delay
+  penalties.
+- Explicitly displays external weather estimates separately from physical cargo
+  readings, widens uncertainty bounds, and triggers Value of Information (VoI)
+  inspection recommendations when uncertainty is high.
+
+--------------------------------------------------------------------------------
+5. FUNCTIONAL MODULES (1-16)
+--------------------------------------------------------------------------------
+M1.  Authentication & Profile Management: Registration, bcryptjs password
+     hashing, JWT login/logout, protected routes, and profile editing.
+M2.  Shipment Management: Unique shipmentCode (CS-XXXX), commodity profile link,
+     quantity/unit, origin/destination GeoPoints, ETA, monitoring mode, and
+     storage target configuration.
+M3.  Shipment Tracking: Leaflet.js dark-mode corridor map, origin/destination/
+     current markers, GPS_MEASURED / GPS_SIMULATED / ROUTE_INTERPOLATED labels,
+     delays, and event timeline.
+M4.  IoT Monitoring: Real-time/near-real-time temperature & humidity charts,
+     target threshold bands, door-open & excursion counts, connectivity, and
+     cooling recovery indicator.
+M5.  Sensorless Monitoring: Ambient weather tracking, estimated cargo exposure,
+     delay impact, confidence rating, and data-source disclaimers.
+M6.  AI Shelf-Life Prediction (FastAPI):
+     - Physics-based baseline combining Q10 temperature acceleration and
+       Arrhenius reaction rate integration across interval exposures.
+     - Bounded humidity stress and tropical-fruit chilling injury penalties.
+     - Structured output: initial/remaining shelf life, degradation %, spoilage
+       risk, confidence, uncertainty interval [lower, upper], contributing
+       factors, recommended action, modelType, dataSource, and food-safety
+       disclaimer.
+     - Optional Scikit-learn GradientBoostingRegressor correction layer trained
+       on synthetic demonstration data (disabled by default via
+       ENABLE_EXPERIMENTAL_ML=false and explicitly labeled experimental).
+M7.  Spoilage Risk Engine: Configurable multi-factor classification (LOW,
+     MODERATE, HIGH, CRITICAL) separating quality degradation from food safety.
+M8.  Intelligent Recommendation Engine: Evidence-backed operational actions
+     (continue monitoring, verify cargo temperature, prioritize delivery, check
+     cooling equipment, reserve cold storage, early sale/discounting).
+M9.  Value of Information (VoI): Rule-based uncertainty analyzer identifying
+     missing telemetry, suggested physical checks, expected decision improvement,
+     and inspection priority (LOW / MEDIUM / HIGH).
+M10. Cooler Health Monitoring: Estimates cooling recovery duration, repeated
+     excursions, and instability (NORMAL, RECOVERING, UNSTABLE, DEGRADED,
+     UNKNOWN), clearly labeled as an estimated indicator from cargo telemetry.
+M11. Freshness-First Routing: Compares candidate routes by projected thermal
+     shelf-life loss rather than distance alone (clearly marked simulated when
+     live routing feeds are unavailable).
+M12. Dynamic Price Recommendation: Estimates suggested commercial selling-price
+     range, discount percentage, and sale urgency from remaining shelf life and
+     reference price (labeled isCommercialEstimateOnly=true).
+M13. Cold-Storage Rental Marketplace: Facility listings, city/commodity/capacity
+     filtering, rental request submission, and operator approval/rejection with
+     automatic capacity adjustment.
+M14. Secure Shipment Records: Append-only ShipmentEvent ledger using canonical
+     JSON serialization, SHA-256 hash chaining (GENESIS -> currentEventHash),
+     and Ed25519 signatures. Verification engine detects modified records,
+     broken hash chains, sequence gaps, and invalid signatures.
+M15. Shipment Trust Report: Printable/exportable audit report summarizing
+     shipment metadata, sensor availability, exposure history, alerts,
+     predictions, and cryptographic verification with explicit provenance counts.
+M16. Analytics & Reports: Interactive Chart.js dashboards (volume, risk
+     distribution, commodity breakdown, storage utilization) and CSV/JSON export.
+
+--------------------------------------------------------------------------------
+6. SYSTEM ARCHITECTURE & TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+- Frontend     : HTML5, CSS3, Modular ES6 JavaScript, Chart.js 4, Leaflet.js 1.9
+- Backend API  : Node.js, Express.js, Mongoose, JWT, bcryptjs, Zod, Helmet,
+                 CORS, express-rate-limit, express-mongo-sanitize, node:crypto
+- AI/ML Service: Python 3.13, FastAPI, Uvicorn, Pydantic v2, NumPy, Pandas,
+                 SciPy, Scikit-learn
+- Database     : MongoDB (15 Mongoose schemas: User, CommodityProfile, IoTDevice,
+                 Shipment, SensorReading, EnvironmentalReading,
+                 ShipmentLocation, Alert, Prediction, Recommendation,
+                 ShipmentEvent, ColdStorageFacility, StorageRequest,
+                 PriceRecommendation, AuditLog)
+- IoT          : ESP32 Arduino sketch (DHT22, optional DS18B20, reed switch)
+                 and Python HTTP telemetry simulator
+
+--------------------------------------------------------------------------------
+7. API CONTRACT SUMMARY
+--------------------------------------------------------------------------------
+Express REST API (Port 5000):
+- Health      : GET /api/health
+- Auth/Users  : POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout,
+                GET /api/auth/me, PATCH /api/auth/profile, GET /api/users,
+                GET /api/users/transporters, PATCH /api/users/:id/role,
+                PATCH /api/users/:id/status
+- Commodities : GET /api/commodities, GET /api/commodities/:id,
+                POST /api/commodities, PATCH /api/commodities/:id
+- Shipments   : POST /api/shipments, GET /api/shipments, GET /api/shipments/:id,
+                PATCH /api/shipments/:id, POST /api/shipments/:id/location,
+                GET /api/shipments/:id/timeline, GET /api/shipments/:id/readings,
+                GET /api/shipments/:id/environment,
+                POST /api/shipments/:id/environment/refresh,
+                GET /api/shipments/:id/predictions,
+                GET /api/shipments/:id/recommendations,
+                GET /api/shipments/:id/cooler-health, GET /api/shipments/:id/voi,
+                GET /api/shipments/:id/pricing, GET /api/shipments/:id/records,
+                POST /api/shipments/:id/records/verify,
+                GET /api/shipments/:id/trust-report
+- IoT/Alerts  : POST /api/sensors/ingest, GET /api/devices, POST /api/devices,
+                GET /api/alerts, PATCH /api/alerts/:id/acknowledge
+- Intelligence: POST /api/predictions, POST /api/routes/compare,
+                POST /api/pricing/recommend
+- Marketplace : GET /api/storage, POST /api/storage, GET /api/storage/:id,
+                PATCH /api/storage/:id, POST /api/storage/:id/requests,
+                GET /api/storage/requests, PATCH /api/storage/requests/:requestId
+- Analytics   : GET /api/analytics/dashboard, GET /api/analytics/shipments,
+                GET /api/analytics/export, GET /api/admin/audit-logs,
+                GET /api/admin/health
+
+FastAPI AI Service (Port 8000, X-Service-Key protected):
+- GET  /health
+- POST /predict/exposure
+- POST /predict/shelf-life
+- POST /predict/spoilage-risk
+- POST /predict/recommendations
+- POST /predict/route-comparison
+- POST /predict/dynamic-price
+
+--------------------------------------------------------------------------------
+8. UI/UX & INTERACTION REQUIREMENTS
+--------------------------------------------------------------------------------
+- Dark-mode enterprise logistics interface (#090b0d / #111417 / #15191d / #1c2126
+  with #20D6B0 primary teal, #65D99A freshness green, #FFB547 warning amber,
+  #FF626B critical red, #F2DF74 highlight contrast panel).
+- 3-Column responsive shell:
+  1. Left Navigation Sidebar (Dashboard, Shipments, Live Monitoring, AI
+     Predictions, Alerts, Route Intelligence, Cold Storage, Marketplace, Secure
+     Records, Analytics, Settings + bottom profile card)
+  2. Center Workspace (Header with greeting, global search, date badge,
+     notification bell popover, panel toggle, user avatar; KPI/sparkline cards;
+     interactive Chart.js graphs; dark Leaflet corridor map; modals; tables)
+  3. Collapsible Right Intelligence Rail (COLD SIGHT Intelligence AI assistant
+     with suggested prompts, recommended action card, recent alerts, system
+     status)
+- Supports dual frontend mode: connects to live Express backend when signed in,
+  or displays clearly badged DEMO DATA when previewed standalone.
+
+--------------------------------------------------------------------------------
+9. SECURITY, PRIVACY & NON-FUNCTIONAL REQUIREMENTS
+--------------------------------------------------------------------------------
+- Zero plaintext passwords; bcryptjs hashing; JWT expiry and active-user checks.
+- Secrets isolated in .env (excluded from Git via .gitignore); .env.example
+  provided for configuration.
+- Input validation on every route via Zod (backend) and Pydantic (AI service).
+- Rate limiting on API, auth, and IoT ingestion routes.
+- Security audit trail in AuditLog for auth, RBAC updates, shipments, storage,
+  and cryptographic verification actions.
+- Explicit documentation of trust assumptions: hash chaining and Ed25519
+  signatures detect database tampering after ingestion but do not replace
+  external anchor proofs or physical sensor calibration.
+
+--------------------------------------------------------------------------------
+10. TESTING & ACCEPTANCE CRITERIA
+--------------------------------------------------------------------------------
+- Backend Automated Suite (Jest + Supertest + MongoMemoryServer):
+  Auth/JWT rejection, RBAC enforcement across all 4 roles, IoT device key auth,
+  excursion alert generation, route comparison, dynamic pricing, marketplace
+  capacity/approval checks, and SHA-256/Ed25519 tamper detection.
+- AI Service Automated Suite (Pytest + HTTPX):
+  Service-key auth, warmer-temperature monotonic decay, commodity-specific
+  differentiation (Fresh Fish vs. Tomato), sensorless uncertainty/VoI elevation,
+  freshness-first routing, and dynamic pricing disclaimers.
+- IoT Simulator E2E Check:
+  Live HTTP 201 telemetry ingestion with excursion and door-open alert creation.
+- Frontend Verification:
+  Zero ES-module syntax errors, HTTP 200 across all pages, responsive desktop/
+  tablet/mobile layouts, and verified visual rendering.
+
+--------------------------------------------------------------------------------
+11. KNOWN LIMITATIONS & FUTURE ROADMAP
+--------------------------------------------------------------------------------
+- Illustrative commodity constants require empirical food-science calibration
+  before commercial deployment.
+- Experimental Scikit-learn ML layer requires validated field spoilage datasets
+  before enabling in production.
+- MVP uses HTTP ingestion and open-source/fallback weather/routing; future phases
+  can add MQTT broker ingestion, live traffic/route APIs, external hash-anchor
+  export, and direct reefer compressor telemetry.
+
+================================================================================
+END OF DOCUMENT
+================================================================================

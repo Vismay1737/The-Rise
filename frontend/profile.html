@@ -3,48 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile — COLD SIGHT</title>
+  <title>Settings — COLD SIGHT</title>
   <link rel="stylesheet" href="./assets/css/variables.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="profile-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="profile-alert" class="cs-alert" hidden></div>
 
-      <div class="cs-grid-2">
-        <section class="cs-card">
-          <div class="cs-card-header"><h2 class="cs-card-title">Account Details</h2></div>
-          <form id="profile-form">
-            <div class="cs-form-group">
-              <label class="cs-label" for="name">Full Name</label>
-              <input class="cs-input" id="name" required />
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">User Profile &amp; Preferences</h2></div>
+            <form id="profile-form">
+              <div class="cs-form-group"><label class="cs-label" for="name">Full Name</label><input class="cs-input" id="name" required /></div>
+              <div class="cs-form-group"><label class="cs-label" for="email">Email</label><input class="cs-input" id="email" disabled /></div>
+              <div class="cs-form-group"><label class="cs-label" for="role">Role</label><input class="cs-input" id="role" disabled /></div>
+              <div class="cs-form-group"><label class="cs-label" for="organization">Organization</label><input class="cs-input" id="organization" /></div>
+              <div class="cs-form-group"><label class="cs-label" for="phone">Phone</label><input class="cs-input" id="phone" /></div>
+              <button class="cs-btn" type="submit">Save Settings</button>
+            </form>
+          </div>
+
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Workspace Tools</h2></div>
+            <div class="cs-stack">
+              <a class="cs-btn cs-btn-secondary" href="./trust-report.html">Printable Shipment Trust Reports</a>
+              <a class="cs-btn cs-btn-secondary" href="./pricing.html">Dynamic Pricing Estimates</a>
+              <a class="cs-btn cs-btn-secondary" href="./login.html">Switch / Sign In Account</a>
             </div>
-            <div class="cs-form-group">
-              <label class="cs-label" for="email">Email</label>
-              <input class="cs-input" id="email" disabled />
-            </div>
-            <div class="cs-form-group">
-              <label class="cs-label" for="role">Assigned Role</label>
-              <input class="cs-input" id="role" disabled />
-            </div>
-            <div class="cs-form-group">
-              <label class="cs-label" for="organization">Organization</label>
-              <input class="cs-input" id="organization" />
-            </div>
-            <div class="cs-form-group">
-              <label class="cs-label" for="phone">Phone</label>
-              <input class="cs-input" id="phone" />
-            </div>
-            <button class="cs-btn" type="submit">Save Profile</button>
-          </form>
+          </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/profile.js"></script>
 </body>

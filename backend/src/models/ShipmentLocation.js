@@ -10,6 +10,7 @@ const shipmentLocationSchema = new mongoose.Schema(
     speedKmh: { type: Number, default: 0, min: 0 },
     heading: { type: Number, default: 0, min: 0, max: 360 },
     locationSource: { type: String, enum: LOCATION_SOURCES, required: true },
+    isDemoData: { type: Boolean, default: false, index: true },
     delayMinutes: { type: Number, default: 0, min: 0 },
     recordedAt: { type: Date, required: true }
   },

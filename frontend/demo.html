@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Demo Engine &amp; Freshness Rescue — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./node_modules/maplibre-gl/dist/maplibre-gl.css" />
+</head>
+<body>
+  <div class="cs-app-layout">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="demo-bar-slot"></div>
+        <div id="demo-alert" class="cs-alert" hidden></div>
+
+        <!-- 8 Live Demo Metrics -->
+        <section id="demo-kpis" class="cs-grid-4"></section>
+
+        <!-- 6 Shipment Scenarios -->
+        <section>
+          <div class="cs-card-header" style="margin-bottom:0.7rem;">
+            <div>
+              <h2 class="cs-card-title">Six Demonstration Shipment Scenarios</h2>
+              <div style="font-size:0.75rem;color:var(--cs-text-secondary);">All sensor readings, GPS coordinates, market prices, and rescue transactions are clearly labeled synthetic demo data.</div>
+            </div>
+            <div class="cs-row">
+              <button id="inject-excursion-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Inject Excursion Tick</button>
+              <button id="inject-recovery-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Inject Recovery Tick</button>
+            </div>
+          </div>
+          <div id="demo-scenarios-grid" class="cs-grid-3"></div>
+        </section>
+
+        <!-- Freshness Rescue Workflow + Market Price Disclaimer -->
+        <section class="cs-grid-2">
+          <div class="cs-card" id="rescue-panel"></div>
+          <div class="cs-card" id="market-prices-panel"></div>
+        </section>
+
+        <!-- Coastal Karnataka Market & Rescue Map -->
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <div>
+              <h2 class="cs-card-title">Coastal Karnataka Demo Market &amp; Rescue Map</h2>
+              <div style="font-size:0.74rem;color:var(--cs-text-secondary);">Simulated vehicles, 16 fictional buyers, cold-storage hubs, and rescue redirects.</div>
+            </div>
+            <div class="cs-row">
+              <select id="map-f-com" class="cs-select" style="width:auto;font-size:0.76rem;padding:0.3rem 0.55rem;"><option value="">All Commodities</option><option>Tomato</option><option>Fresh Fish</option><option>Mango</option><option>Banana</option><option>Leafy Vegetables</option><option>Chilled Pasteurized Milk</option></select>
+              <select id="map-f-cat" class="cs-select" style="width:auto;font-size:0.76rem;padding:0.3rem 0.55rem;"><option value="">All Categories</option><option value="VEGETABLE_WHOLESALER">Vegetable Wholesaler</option><option value="FRUIT_WHOLESALER">Fruit Wholesaler</option><option value="FISH_MARKET">Fish Market</option><option value="SEAFOOD_PROCESSING_UNIT">Seafood Processing</option><option value="DAIRY_COLLECTION_CENTRE">Dairy Centre</option><option value="FOOD_PROCESSING_FACILITY">Food Processing</option><option value="RESTAURANT">Restaurant</option><option value="RETAIL_DISTRIBUTOR">Retail Distributor</option></select>
+              <input id="map-f-cap" class="cs-input" type="number" min="0" placeholder="Min Cap (kg)" style="width:125px;font-size:0.76rem;padding:0.3rem 0.55rem;" />
+              <label style="font-size:0.75rem;color:var(--cs-text-secondary);display:flex;align-items:center;gap:0.3rem;"><input id="map-f-avail" type="checkbox" checked /> Available</label>
+            </div>
+          </div>
+          <div id="demo-market-map" class="cs-map-box" style="height:360px;"></div>
+        </section>
+
+        <!-- 7 Live Charts Driven by Persisted Simulation Records -->
+        <section class="cs-grid-2">
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Temperature vs Time</h2><span class="cs-badge cs-badge-sim">SIMULATED SENSOR</span></div><div class="cs-chart-box"><canvas id="c-temp"></canvas></div></div>
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Humidity vs Time</h2><span class="cs-badge cs-badge-sim">SIMULATED SENSOR</span></div><div class="cs-chart-box"><canvas id="c-hum"></canvas></div></div>
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Remaining Quality Shelf Life (Hours)</h2></div><div class="cs-chart-box"><canvas id="c-shelf"></canvas></div></div>
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Shipment Risk Distribution</h2></div><div class="cs-chart-box"><canvas id="c-risk"></canvas></div></div>
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Potential Recovery Value by Shipment (INR)</h2><span class="cs-badge cs-badge-teal">ILLUSTRATIVE</span></div><div class="cs-chart-box"><canvas id="c-rescue"></canvas></div></div>
+          <div class="cs-card"><div class="cs-card-header"><h2 class="cs-card-title">Commodity-Wise Quantity</h2></div><div class="cs-chart-box"><canvas id="c-com"></canvas></div></div>
+          <div class="cs-card" style="grid-column:1 / -1;"><div class="cs-card-header"><h2 class="cs-card-title">Rescue Buyer Offers — Recovery Comparison (INR)</h2><span class="cs-badge cs-badge-sim">SIMULATED TRANSACTION</span></div><div class="cs-chart-box" style="height:220px;"><canvas id="c-offers"></canvas></div></div>
+        </section>
+
+        <!-- Demo Login Information Panel -->
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Demo Login Accounts (RBAC)</h2><a class="cs-btn cs-btn-sm" href="./login.html">Open Sign In</a></div>
+          <div class="cs-grid-4">
+            <div class="cs-card-elevated"><div class="cs-kpi-label">Farmer</div><div class="cs-mono">farmer@coldsight.demo</div></div>
+            <div class="cs-card-elevated"><div class="cs-kpi-label">Transporter</div><div class="cs-mono">transporter@coldsight.demo</div></div>
+            <div class="cs-card-elevated"><div class="cs-kpi-label">Warehouse Operator</div><div class="cs-mono">warehouse@coldsight.demo</div></div>
+            <div class="cs-card-elevated"><div class="cs-kpi-label">Administrator</div><div class="cs-mono">admin@coldsight.demo</div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="./assets/js/pages/demo.js"></script>
+</body>
+</html>

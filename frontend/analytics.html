@@ -9,37 +9,53 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="an-alert" class="cs-alert" hidden></div>
-
-      <div class="cs-row" style="margin-bottom:1rem;">
-        <button id="export-csv" class="cs-btn cs-btn-sm" type="button">Download CSV Report</button>
-        <button id="export-json" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Download JSON Report</button>
-      </div>
-
-      <section id="an-kpis" class="cs-grid-4" style="margin-bottom:1.25rem;"></section>
-
-      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
-        <section class="cs-card">
-          <div class="cs-card-header"><h2 class="cs-card-title">Spoilage Risk Distribution</h2></div>
-          <div class="cs-chart-box"><canvas id="risk-chart"></canvas></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <section class="cs-card" style="padding:0.9rem 1.15rem;">
+          <div class="cs-row" style="justify-content:space-between;">
+            <div class="cs-tabs" id="an-time-tabs">
+              <button class="cs-tab-btn active" data-range="7d" type="button">Last 7 Days</button>
+              <button class="cs-tab-btn" data-range="30d" type="button">30 Days</button>
+              <button class="cs-tab-btn" data-range="90d" type="button">Quarter</button>
+            </div>
+            <div class="cs-row">
+              <button id="dl-csv-btn" class="cs-btn cs-btn-sm" type="button">Download CSV Report</button>
+              <button id="dl-json-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Download JSON</button>
+            </div>
+          </div>
         </section>
-        <section class="cs-card">
-          <div class="cs-card-header"><h2 class="cs-card-title">Cold Storage Utilization (MT)</h2></div>
-          <div class="cs-chart-box"><canvas id="storage-chart"></canvas></div>
-        </section>
-      </div>
 
-      <section class="cs-card">
-        <div class="cs-card-header"><h2 class="cs-card-title">Commodity-Wise Performance</h2></div>
-        <div class="cs-table-wrap" id="com-stats"></div>
-      </section>
-    </main>
+        <section id="an-kpis" class="cs-grid-4"></section>
+
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Shipment Volume &amp; Excursions</h2></div>
+            <div class="cs-chart-box"><canvas id="an-line-chart"></canvas></div>
+          </div>
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Spoilage-Risk Distribution</h2></div>
+            <div class="cs-chart-box"><canvas id="an-bar-chart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Commodity Distribution</h2></div>
+            <div class="cs-chart-box"><canvas id="an-com-chart"></canvas></div>
+          </div>
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Cold Storage Utilization (MT)</h2></div>
+            <div class="cs-chart-box"><canvas id="an-store-chart"></canvas></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script type="module" src="./assets/js/pages/analytics.js"></script>
 </body>

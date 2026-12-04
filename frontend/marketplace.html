@@ -3,48 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cold-Storage Marketplace — COLD SIGHT</title>
+  <title>Marketplace — COLD SIGHT</title>
   <link rel="stylesheet" href="./assets/css/variables.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="mkt-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="mkt-alert" class="cs-alert" hidden></div>
 
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-row">
-          <input id="f-city" class="cs-input" placeholder="Filter by city (e.g. Oakland)" style="width:200px;" />
-          <input id="f-com" class="cs-input" placeholder="Filter by commodity" style="width:200px;" />
-          <input id="f-cap" class="cs-input" type="number" min="0" placeholder="Min Capacity (MT)" style="width:170px;" />
-          <button id="f-btn" class="cs-btn cs-btn-secondary" type="button">Filter</button>
-        </div>
-      </section>
+        <section class="cs-card" style="padding:0.9rem 1.1rem;">
+          <div class="cs-row">
+            <input id="f-city" class="cs-input" placeholder="Filter by city (e.g. Oakland)" style="width:190px;" />
+            <input id="f-com" class="cs-input" placeholder="Commodity (e.g. Fresh Fish)" style="width:200px;" />
+            <input id="f-cap" class="cs-input" type="number" min="0" placeholder="Min Capacity (MT)" style="width:165px;" />
+            <button id="f-apply" class="cs-btn cs-btn-secondary" type="button">Apply Filters</button>
+          </div>
+        </section>
 
-      <div id="facilities-grid" class="cs-grid-2" style="margin-bottom:1.25rem;"></div>
+        <section id="facilities-grid" class="cs-grid-3"></section>
 
-      <section id="operator-panel" class="cs-card" style="margin-bottom:1.25rem;" hidden>
-        <div class="cs-card-header"><h2 class="cs-card-title">Register Cold-Storage Facility</h2></div>
-        <form id="fac-form" class="cs-grid-3">
-          <input id="fac-name" class="cs-input" placeholder="Facility Name" required />
-          <input id="fac-city" class="cs-input" placeholder="City" required />
-          <input id="fac-addr" class="cs-input" placeholder="Street Address" required />
-          <input id="fac-coms" class="cs-input" placeholder="Commodities (comma-separated)" required />
-          <input id="fac-cap" class="cs-input" type="number" step="0.5" placeholder="Capacity (MT)" required />
-          <input id="fac-price" class="cs-input" type="number" step="0.5" placeholder="Price / MT / Day ($)" required />
-          <button class="cs-btn" type="submit">Add Facility</button>
-        </form>
-      </section>
-
-      <section class="cs-card">
-        <div class="cs-card-header"><h2 class="cs-card-title">Storage Rental Requests</h2></div>
-        <div class="cs-table-wrap" id="requests-table"></div>
-      </section>
-    </main>
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Recent Storage Rental Requests</h2></div>
+          <div id="requests-table" class="cs-table-wrap"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/marketplace.js"></script>
 </body>

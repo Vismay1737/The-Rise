@@ -10,6 +10,7 @@ const auditLogSchema = new mongoose.Schema(
     ipAddress: { type: String, default: '' },
     userAgent: { type: String, default: '' },
     statusCode: { type: Number, default: 200 },
+    isDemoData: { type: Boolean, default: false, index: true },
     details: { type: mongoose.Schema.Types.Mixed, default: {} }
   },
   { timestamps: true }

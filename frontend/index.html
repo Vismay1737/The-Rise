@@ -9,55 +9,42 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="navbar"></div>
+  <header class="cs-header" style="padding:0 2rem;">
+    <a class="cs-brand" href="./index.html" style="padding:0;border:none;margin:0;">
+      <span class="cs-brand-mark">CS</span>
+      <span>
+        <span class="cs-brand-title">COLD SIGHT</span>
+        <span class="cs-brand-tagline">See the Risk. Save the Freshness.</span>
+      </span>
+    </a>
+    <div class="cs-row">
+      <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./login.html">Sign In</a>
+      <a class="cs-btn cs-btn-sm" href="./dashboard.html">Launch Dashboard</a>
+    </div>
+  </header>
 
-  <main class="cs-container">
-    <section class="cs-hero">
+  <main style="max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem;" class="cs-stack">
+    <section class="cs-card" style="padding:2.25rem;background:var(--cs-bg-secondary);">
       <div class="cs-row" style="margin-bottom:0.85rem;">
-        <span class="cs-badge cs-badge-ok"><span class="cs-dot"></span>Live Telemetry &amp; Physics AI</span>
-        <span class="cs-badge cs-badge-info">SHA-256 + Ed25519 Traceability</span>
+        <span class="cs-badge cs-badge-ok"><span class="cs-dot"></span>Enterprise Cold-Chain Intelligence</span>
+        <span class="cs-badge cs-badge-teal">IoT + Sensorless Coverage</span>
       </div>
-      <h1>See the Risk. Save the Freshness.</h1>
-      <p>
-        Enterprise cold-chain monitoring, Q10 &amp; Arrhenius shelf-life prediction, freshness-first
-        routing, cold-storage marketplace matching, and tamper-evident shipment trust reports.
+      <h1 style="margin:0 0 0.6rem;font-size:2rem;font-weight:800;letter-spacing:-0.025em;">See the Risk. Save the Freshness.</h1>
+      <p style="margin:0;max-width:720px;color:var(--cs-text-secondary);font-size:0.96rem;">
+        Monitor refrigerated shipments, predict remaining commodity shelf life using physics models, optimize freshness-first routes, reserve cold storage, and verify tamper-evident shipment histories.
       </p>
-      <div class="cs-row" style="margin-top: 1.5rem;">
-        <a class="cs-btn" href="./login.html">Open Operations Console</a>
-        <a class="cs-btn cs-btn-secondary" href="./register.html">Create Account</a>
-        <button id="refresh-health-btn" class="cs-btn cs-btn-navy" type="button">Refresh System Health</button>
+      <div class="cs-row" style="margin-top:1.4rem;">
+        <a class="cs-btn" href="./dashboard.html">Open Operations Dashboard</a>
+        <a class="cs-btn cs-btn-secondary" href="./login.html">Sign In to Live Backend</a>
+        <button id="refresh-health-btn" class="cs-btn cs-btn-ghost" type="button">Check Backend Status</button>
       </div>
-      <div style="margin-top: 0.9rem; font-size: 0.78rem; color: #94a3b8;">
-        API Endpoint: <span id="api-target" class="cs-mono"></span>
+      <div style="margin-top:0.8rem;font-size:0.76rem;color:var(--cs-text-muted);">
+        API Target: <span id="api-target" class="cs-mono"></span>
       </div>
     </section>
 
-    <div id="error-banner" class="cs-alert cs-alert-error" hidden></div>
-    <section id="status-grid" class="cs-grid-3" style="margin-bottom:1.5rem;" aria-live="polite"></section>
-
-    <section class="cs-grid-3">
-      <article class="cs-card cs-kpi-card accent-green">
-        <div class="cs-kpi-label">Dual-Mode Sensing</div>
-        <h2 class="cs-card-title" style="margin:0.4rem 0;">IoT + Sensorless Coverage</h2>
-        <p style="margin:0;font-size:0.86rem;color:var(--cs-text-secondary);">
-          Strictly separates ESP32/simulator sensor telemetry from external weather exposure estimates so estimates are never mistaken for measurements.
-        </p>
-      </article>
-      <article class="cs-card cs-kpi-card accent-amber">
-        <div class="cs-kpi-label">Predictive Freshness</div>
-        <h2 class="cs-card-title" style="margin:0.4rem 0;">Commodity Physics &amp; VoI</h2>
-        <p style="margin:0;font-size:0.86rem;color:var(--cs-text-secondary);">
-          Estimates remaining shelf life with uncertainty bounds, cooler recovery diagnostics, and Value of Information inspection priorities.
-        </p>
-      </article>
-      <article class="cs-card cs-kpi-card">
-        <div class="cs-kpi-label">Cryptographic Provenance</div>
-        <h2 class="cs-card-title" style="margin:0.4rem 0;">Verifiable Trust Reports</h2>
-        <p style="margin:0;font-size:0.86rem;color:var(--cs-text-secondary);">
-          Hash-chained shipment events signed with Ed25519 detect post-hoc tampering and export auditable trust reports.
-        </p>
-      </article>
-    </section>
+    <div id="error-banner" class="cs-alert cs-alert-warn" hidden></div>
+    <section id="status-grid" class="cs-grid-3" aria-live="polite"></section>
   </main>
 
   <script type="module" src="./assets/js/pages/index.js"></script>

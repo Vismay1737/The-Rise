@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cold Storage — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div class="cs-app-layout">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <section id="cs-kpis" class="cs-grid-3"></section>
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Cold Storage Facility Capacity &amp; Conditions</h2>
+            <a class="cs-btn cs-btn-sm" href="./marketplace.html">Open Rental Marketplace</a>
+          </div>
+          <div id="cs-table" class="cs-table-wrap"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
+  </div>
+  <script type="module" src="./assets/js/pages/cold-storage.js"></script>
+</body>
+</html>

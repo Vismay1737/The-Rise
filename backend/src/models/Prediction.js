@@ -6,6 +6,7 @@ const predictionSchema = new mongoose.Schema(
     commodityName: { type: String, required: true },
     modelType: { type: String, required: true },
     dataSource: { type: String, required: true },
+    isDemoData: { type: Boolean, default: false, index: true },
     initialShelfLifeHours: { type: Number, required: true },
     remainingShelfLifeHours: { type: Number, required: true },
     qualityDegradationPct: { type: Number, required: true, min: 0, max: 100 },

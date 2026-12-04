@@ -1,6 +1,16 @@
 const mongoose = require('mongoose');
 
-const SHIPMENT_STATUSES = ['created', 'in_transit', 'delayed', 'at_storage', 'completed', 'cancelled'];
+const SHIPMENT_STATUSES = [
+  'created',
+  'in_transit',
+  'delayed',
+  'rescue_recommended',
+  'rescued_demo',
+  'storage_requested',
+  'at_storage',
+  'completed',
+  'cancelled'
+];
 const MONITORING_MODES = ['iot', 'sensorless'];
 const RISK_LEVELS = ['LOW', 'MODERATE', 'HIGH', 'CRITICAL', 'UNKNOWN'];
 
@@ -41,6 +51,10 @@ const shipmentSchema = new mongoose.Schema(
     delayMinutes: { type: Number, default: 0, min: 0 },
     currentRiskLevel: { type: String, enum: RISK_LEVELS, default: 'UNKNOWN' },
     latestRemainingShelfLifeHours: { type: Number, default: null },
+    isDemoData: { type: Boolean, default: false, index: true },
+    demoScenarioTag: { type: String, default: '' },
+    rescueEligible: { type: Boolean, default: false },
+    recommendedRescueBuyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'DemoBuyer', default: null },
     notes: { type: String, maxlength: 1000, default: '' }
   },
   { timestamps: true }

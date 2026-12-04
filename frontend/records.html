@@ -9,33 +9,52 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="rec-alert" class="cs-alert" hidden></div>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <div id="rec-alert" class="cs-alert" hidden></div>
 
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-row" style="justify-content:space-between;">
-          <div class="cs-row">
-            <label class="cs-label" style="margin:0;" for="shipment-select">Shipment:</label>
-            <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+        <section class="cs-card" style="padding:0.95rem 1.15rem;">
+          <div class="cs-row" style="justify-content:space-between;">
+            <div class="cs-row">
+              <label class="cs-label" style="margin:0;" for="rec-ship-select">Shipment:</label>
+              <select id="rec-ship-select" class="cs-select" style="width:auto;min-width:250px;"></select>
+            </div>
+            <div class="cs-row">
+              <button id="sim-tamper-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Simulate Tamper Test</button>
+              <button id="verify-integrity-btn" class="cs-btn" type="button">Verify Shipment Integrity</button>
+            </div>
           </div>
-          <div class="cs-row">
-            <button id="verify-btn" class="cs-btn" type="button">Verify SHA-256 Chain &amp; Ed25519 Signatures</button>
-            <a id="trust-link" class="cs-btn cs-btn-secondary" href="./trust-report.html">Open Trust Report</a>
+        </section>
+
+        <section id="verify-summary" class="cs-card"></section>
+
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Visual Hash-Chain Timeline</h2></div>
+            <div id="chain-timeline" class="cs-timeline"></div>
           </div>
-        </div>
-      </section>
 
-      <section id="verify-summary" class="cs-card" style="margin-bottom:1.25rem;"></section>
+          <div class="cs-card">
+            <div class="cs-card-header"><h2 class="cs-card-title">Trust Assumptions &amp; Scope</h2></div>
+            <div class="cs-alert cs-alert-info" style="font-size:0.8rem;margin-bottom:0.75rem;">
+              SHA-256 hash chaining and Ed25519 digital signatures make post-hoc record modification <strong>tamper-evident</strong>, not impossible.
+            </div>
+            <div class="cs-meta-row"><span>Hash Algorithm</span><span class="cs-mono">SHA-256 (Canonical JSON)</span></div>
+            <div class="cs-meta-row"><span>Signature Scheme</span><span class="cs-mono">Ed25519 Asymmetric</span></div>
+            <div class="cs-meta-row"><span>Sensor Truthfulness</span><span>Relies on edge hardware integrity</span></div>
+          </div>
+        </section>
 
-      <section class="cs-card">
-        <div class="cs-card-header"><h2 class="cs-card-title">Hash-Chained Event Ledger</h2></div>
-        <div class="cs-table-wrap" id="records-table"></div>
-      </section>
-    </main>
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Cryptographic Event Ledger</h2></div>
+          <div id="records-table" class="cs-table-wrap"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
   <script type="module" src="./assets/js/pages/records.js"></script>
 </body>

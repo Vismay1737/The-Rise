@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
     organization: { type: String, trim: true, maxlength: 120, default: '' },
     phone: { type: String, trim: true, maxlength: 30, default: '' },
     isActive: { type: Boolean, default: true, index: true },
+    isDemoData: { type: Boolean, default: false, index: true },
     lastLoginAt: { type: Date, default: null }
   },
   { timestamps: true }

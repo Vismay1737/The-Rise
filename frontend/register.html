@@ -9,52 +9,39 @@
   <link rel="stylesheet" href="./assets/css/components.css" />
 </head>
 <body>
-  <header class="cs-topbar">
-    <a class="cs-brand" href="./index.html">
-      <span class="cs-brand-mark">CS</span>
-      <span>
-        <span class="cs-brand-title">COLD SIGHT</span>
-        <span class="cs-brand-tagline">See the Risk. Save the Freshness.</span>
-      </span>
-    </a>
-    <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./login.html">Sign In</a>
-  </header>
-
   <main class="cs-auth-split">
     <section class="cs-auth-showcase">
-      <div style="max-width:500px;">
-        <span class="cs-badge cs-badge-info" style="margin-bottom:1rem;">Multi-Role Cold-Chain Network</span>
-        <h1 style="margin:0 0 0.75rem;font-size:2.05rem;font-weight:800;letter-spacing:-0.03em;line-height:1.15;">
+      <div style="max-width:480px;">
+        <a class="cs-brand" href="./index.html" style="border:none;padding:0;margin-bottom:2rem;">
+          <span class="cs-brand-mark">CS</span>
+          <span>
+            <span class="cs-brand-title">COLD SIGHT</span>
+            <span class="cs-brand-tagline">See the Risk. Save the Freshness.</span>
+          </span>
+        </a>
+        <span class="cs-badge cs-badge-teal" style="margin-bottom:1rem;">Role-Based Access Control</span>
+        <h1 style="margin:0 0 0.75rem;font-size:2rem;font-weight:800;letter-spacing:-0.025em;line-height:1.18;">
           Connect Growers, Fleets &amp; Cold Storage Hubs.
         </h1>
-        <p style="margin:0;color:#94a3b8;font-size:0.96rem;">
-          Join COLD SIGHT with role-enforced access control tailored to your cold-chain responsibilities.
+        <p style="margin:0;color:var(--cs-text-secondary);font-size:0.95rem;">
+          Create an account tailored to your role in the perishable supply chain.
         </p>
       </div>
     </section>
 
     <section class="cs-auth-panel">
-      <div class="cs-card cs-auth-card" style="padding:1.75rem;">
-        <h2 style="margin:0 0 0.25rem;font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;color:var(--cs-white);">Create Account</h2>
-        <p style="margin:0 0 1.25rem;color:var(--cs-text-secondary);font-size:0.88rem;">
+      <div class="cs-card cs-auth-card" style="padding:1.65rem;">
+        <h2 style="margin:0 0 0.25rem;font-size:1.35rem;font-weight:700;">Create Account</h2>
+        <p style="margin:0 0 1.15rem;color:var(--cs-text-secondary);font-size:0.85rem;">
           Register as a Farmer, Transporter, or Warehouse Operator.
         </p>
 
         <div id="reg-alert" class="cs-alert" hidden></div>
 
         <form id="register-form">
-          <div class="cs-form-group">
-            <label class="cs-label" for="name">Full Name</label>
-            <input class="cs-input" id="name" required minlength="2" placeholder="Priya Nair" />
-          </div>
-          <div class="cs-form-group">
-            <label class="cs-label" for="email">Email Address</label>
-            <input class="cs-input" id="email" type="email" required placeholder="priya@farm.org" />
-          </div>
-          <div class="cs-form-group">
-            <label class="cs-label" for="password">Password (min 8 chars)</label>
-            <input class="cs-input" id="password" type="password" required minlength="8" />
-          </div>
+          <div class="cs-form-group"><label class="cs-label" for="name">Full Name</label><input class="cs-input" id="name" required minlength="2" placeholder="Priya Nair" /></div>
+          <div class="cs-form-group"><label class="cs-label" for="email">Email Address</label><input class="cs-input" id="email" type="email" required placeholder="priya@farm.org" /></div>
+          <div class="cs-form-group"><label class="cs-label" for="password">Password (min 8 chars)</label><input class="cs-input" id="password" type="password" required minlength="8" /></div>
           <div class="cs-form-group">
             <label class="cs-label" for="role">Role</label>
             <select class="cs-select" id="role">
@@ -63,14 +50,11 @@
               <option value="warehouse_operator">Warehouse Operator</option>
             </select>
           </div>
-          <div class="cs-form-group">
-            <label class="cs-label" for="organization">Organization</label>
-            <input class="cs-input" id="organization" placeholder="GreenHarvest Cooperative" />
-          </div>
-          <button id="reg-btn" class="cs-btn" style="width:100%;padding:0.65rem;" type="submit">Create Account</button>
+          <div class="cs-form-group"><label class="cs-label" for="organization">Organization</label><input class="cs-input" id="organization" placeholder="GreenHarvest Cooperative" /></div>
+          <button id="reg-btn" class="cs-btn" style="width:100%;padding:0.62rem;" type="submit">Create Account</button>
         </form>
-        <p style="margin:1.1rem 0 0;font-size:0.84rem;color:var(--cs-text-secondary);text-align:center;">
-          Already registered? <a href="./login.html" style="font-weight:600;">Sign in</a>
+        <p style="margin:1rem 0 0;font-size:0.82rem;color:var(--cs-text-secondary);text-align:center;">
+          Already registered? <a href="./login.html">Sign in</a>
         </p>
       </div>
     </section>

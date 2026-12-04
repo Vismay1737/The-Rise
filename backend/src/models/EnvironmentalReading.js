@@ -15,6 +15,7 @@ const environmentalReadingSchema = new mongoose.Schema(
     trafficDelayMinutes: { type: Number, default: 0, min: 0 },
     estimatedCargoExposureTempC: { type: Number, required: true },
     dataSource: { type: String, enum: ENV_SOURCES, required: true },
+    isDemoData: { type: Boolean, default: false, index: true },
     providerName: { type: String, default: 'Open-Meteo' },
     disclaimer: {
       type: String,

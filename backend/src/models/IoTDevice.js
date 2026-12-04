@@ -12,6 +12,7 @@ const iotDeviceSchema = new mongoose.Schema(
     supportsDoorSensor: { type: Boolean, default: true },
     supportsGps: { type: Boolean, default: true },
     isSimulatedDevice: { type: Boolean, default: false },
+    isDemoData: { type: Boolean, default: false, index: true },
     assignedShipmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Shipment', default: null },
     status: { type: String, enum: DEVICE_STATUSES, default: 'offline' },
     lastSeenAt: { type: Date, default: null },

@@ -23,6 +23,7 @@ const coldStorageFacilitySchema = new mongoose.Schema(
     rentalPricePerMtDay: { type: Number, required: true, min: 0 },
     currency: { type: String, default: 'USD' },
     isAvailable: { type: Boolean, default: true },
+    isDemoData: { type: Boolean, default: false, index: true },
     contactInfo: {
       phone: { type: String, default: '' },
       email: { type: String, default: '' }

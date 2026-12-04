@@ -1,7 +1,7 @@
 import { requireAuth } from '../auth.js';
 import { apiRequest } from '../api.js';
-import { renderAppShell } from '../../components/shell.js';
-import { escapeHtml, riskBadge, statusBadge, provenanceBadge, formatDateTime } from '../../components/badges.js';
+import { renderAppShell } from '../../../components/shell.js';
+import { escapeHtml, riskBadge, statusBadge, provenanceBadge, formatDateTime } from '../../../components/badges.js';
 import { initShipmentMap, plotRouteAndPoints } from '../map.js';
 import { getQueryParam, showAlert } from '../ui.js';
 

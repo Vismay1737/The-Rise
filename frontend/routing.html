@@ -3,32 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freshness-First Routing — COLD SIGHT</title>
+  <title>Route Intelligence — COLD SIGHT</title>
   <link rel="stylesheet" href="./assets/css/variables.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./node_modules/maplibre-gl/dist/maplibre-gl.css" />
 </head>
 <body>
-  <div id="topbar"></div>
-  <div class="cs-shell">
+  <div class="cs-app-layout">
     <aside id="sidebar" class="cs-sidebar"></aside>
-    <main class="cs-main">
-      <div id="page-header" class="cs-page-header"></div>
-      <div id="route-alert" class="cs-alert" hidden></div>
-
-      <section class="cs-card" style="margin-bottom:1.25rem;">
-        <div class="cs-row" style="justify-content:space-between;">
-          <div class="cs-row">
-            <label class="cs-label" style="margin:0;" for="shipment-select">Shipment:</label>
-            <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+    <div class="cs-workspace">
+      <header id="app-header" class="cs-header"></header>
+      <main class="cs-main-content">
+        <section class="cs-card" style="padding:0.9rem 1.15rem;">
+          <div class="cs-row" style="justify-content:space-between;">
+            <div class="cs-row">
+              <label class="cs-label" style="margin:0;" for="rt-ship-select">Shipment:</label>
+              <select id="rt-ship-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+            </div>
+            <span class="cs-badge cs-badge-sim">Simulated Route Comparison</span>
           </div>
-          <button id="compare-btn" class="cs-btn" type="button">Compare Candidate Routes</button>
-        </div>
-      </section>
+        </section>
 
-      <section id="route-result" class="cs-card"></section>
-    </main>
+        <section class="cs-grid-2">
+          <div class="cs-card">
+            <div class="cs-card-header">
+              <h2 class="cs-card-title">Corridor &amp; Waypoint Map</h2>
+              <span id="rt-eta-badge" class="cs-badge cs-badge-teal"></span>
+            </div>
+            <div id="rt-map" class="cs-map-box"></div>
+          </div>
+
+          <div class="cs-card" id="rt-summary-card"></div>
+        </section>
+
+        <section>
+          <div class="cs-card-header" style="margin-bottom:0.75rem;">
+            <h2 class="cs-card-title">Alternative Route Comparison (Freshness-First)</h2>
+            <span style="font-size:0.76rem;color:var(--cs-text-secondary);">Ranked by lowest projected shelf-life loss</span>
+          </div>
+          <div id="rt-cards-grid" class="cs-grid-3"></div>
+        </section>
+      </main>
+    </div>
+    <aside id="intel-panel" class="cs-intel-rail"></aside>
   </div>
+
   <script type="module" src="./assets/js/pages/routing.js"></script>
 </body>
 </html>

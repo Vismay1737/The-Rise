@@ -15,6 +15,8 @@ from app.algorithms.recommendations import (
 from app.algorithms.risk_engine import FOOD_SAFETY_DISCLAIMER, classify_spoilage_risk
 from app.core.config import get_settings
 from app.core.security import verify_service_key
+from app.simulation.demo_scenarios import DEMO_SCENARIOS_META
+from app.simulation.simulated_market_data import SIMULATED_MARKET_PRICES
 from app.schemas.health import HealthResponse
 from app.schemas.prediction import (
     DynamicPriceRequest,
@@ -202,3 +204,17 @@ async def predict_route_comparison(req: RouteComparisonRequest) -> RouteComparis
 )
 async def predict_dynamic_price(req: DynamicPriceRequest) -> DynamicPriceResponse:
     return recommend_dynamic_price(req)
+
+
+@app.get("/demo/scenarios", dependencies=[Depends(verify_service_key)])
+async def get_demo_scenarios():
+    return {"label": "DEMO DATA", "scenarios": DEMO_SCENARIOS_META}
+
+
+@app.get("/demo/market-prices", dependencies=[Depends(verify_service_key)])
+async def get_demo_market_prices():
+    return {
+        "label": "ILLUSTRATIVE MARKET PRICE",
+        "disclaimer": "Synthetic demonstration ranges only; not live market quotations.",
+        "prices": SIMULATED_MARKET_PRICES,
+    }

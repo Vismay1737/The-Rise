@@ -1,5 +1,5 @@
 import { apiRequest, getApiBaseUrl } from '../api.js';
-import { renderNavbar, escapeHtml } from '../../components/navbar.js';
+import { renderNavbar, escapeHtml } from '../../../components/navbar.js';
 
 const navbarEl = document.getElementById('navbar');
 const refreshBtn = document.getElementById('refresh-health-btn');
