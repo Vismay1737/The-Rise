@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipments — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="ship-alert" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="margin-bottom:1rem;">
+        <div class="cs-row" style="justify-content:space-between;">
+          <div class="cs-row">
+            <select id="filter-status" class="cs-select" style="width:auto;">
+              <option value="">All Statuses</option>
+              <option value="created">Created</option>
+              <option value="in_transit">In Transit</option>
+              <option value="delayed">Delayed</option>
+              <option value="at_storage">At Storage</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="filter-risk" class="cs-select" style="width:auto;">
+              <option value="">All Risk Levels</option>
+              <option value="LOW">LOW</option>
+              <option value="MODERATE">MODERATE</option>
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+            <select id="filter-mode" class="cs-select" style="width:auto;">
+              <option value="">All Modes</option>
+              <option value="iot">IoT Mode</option>
+              <option value="sensorless">Sensorless Mode</option>
+            </select>
+          </div>
+          <a id="new-shipment-link" class="cs-btn" href="./shipment-create.html">+ Register Shipment</a>
+        </div>
+      </section>
+
+      <section class="cs-card">
+        <div class="cs-table-wrap" id="shipments-table"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./assets/js/pages/shipments.js"></script>
+</body>
+</html>

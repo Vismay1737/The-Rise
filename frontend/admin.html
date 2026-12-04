@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="admin-alert" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="margin-bottom:1.25rem;">
+        <div class="cs-card-header"><h2 class="cs-card-title">System Health</h2></div>
+        <div id="admin-health"></div>
+      </section>
+
+      <section class="cs-card" style="margin-bottom:1.25rem;">
+        <div class="cs-card-header"><h2 class="cs-card-title">Configurable Commodity Profiles</h2></div>
+        <div class="cs-table-wrap" id="commodities-table"></div>
+      </section>
+
+      <section class="cs-card" style="margin-bottom:1.25rem;">
+        <div class="cs-card-header"><h2 class="cs-card-title">User &amp; Role Management</h2></div>
+        <div class="cs-table-wrap" id="users-table"></div>
+      </section>
+
+      <section class="cs-card">
+        <div class="cs-card-header"><h2 class="cs-card-title">Security Audit Logs</h2></div>
+        <div class="cs-table-wrap" id="audit-table"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./assets/js/pages/admin.js"></script>
+</body>
+</html>

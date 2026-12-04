@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="dash-alert" class="cs-alert" hidden></div>
+
+      <section id="kpi-grid" class="cs-grid-4" style="margin-bottom:1.35rem;"></section>
+
+      <section style="margin-bottom:1.35rem;">
+        <div class="cs-card-header" style="margin-bottom:0.8rem;">
+          <h2 class="cs-card-title">Active Cold-Chain Cargo Pods</h2>
+          <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./shipment-create.html">+ New Shipment</a>
+        </div>
+        <div id="pods-grid" class="cs-grid-3"></div>
+      </section>
+
+      <div class="cs-grid-2" style="margin-bottom:1.35rem;">
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Live Shipment Corridor Map</h2>
+            <span class="cs-badge cs-badge-info">GPS / Simulated</span>
+          </div>
+          <div id="dash-map" class="cs-map-box"></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Recent Temperature Telemetry</h2>
+            <span class="cs-badge cs-badge-sim">Provenance Tagged</span>
+          </div>
+          <div class="cs-chart-box"><canvas id="temp-chart"></canvas></div>
+        </section>
+      </div>
+
+      <div class="cs-grid-2">
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Commodity Distribution</h2>
+          </div>
+          <div class="cs-chart-box"><canvas id="commodity-chart"></canvas></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Recent Risk Alerts</h2>
+            <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./alerts.html">View All</a>
+          </div>
+          <div id="recent-alerts"></div>
+        </section>
+      </div>
+
+      <section class="cs-card" style="margin-top:1.35rem;">
+        <div class="cs-card-header">
+          <h2 class="cs-card-title">Latest Shipment Activity</h2>
+          <a class="cs-btn cs-btn-sm" href="./shipments.html">Manage Shipments</a>
+        </div>
+        <div class="cs-table-wrap" id="activity-table"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./assets/js/pages/dashboard.js"></script>
+</body>
+</html>

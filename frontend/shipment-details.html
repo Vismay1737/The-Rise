@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipment Details — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="detail-alert" class="cs-alert" hidden></div>
+
+      <div id="quick-links" class="cs-row" style="margin-bottom:1rem;"></div>
+
+      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
+        <section class="cs-card" id="summary-card"></section>
+        <section class="cs-card" id="prediction-card"></section>
+      </div>
+
+      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Route &amp; Location Tracking</h2>
+            <span id="loc-source-badge"></span>
+          </div>
+          <div id="detail-map" class="cs-map-box"></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header"><h2 class="cs-card-title">Transit Status &amp; Delay Update</h2></div>
+          <form id="status-form">
+            <div class="cs-form-group">
+              <label class="cs-label" for="upd-status">Shipment Status</label>
+              <select class="cs-select" id="upd-status">
+                <option value="created">created</option>
+                <option value="in_transit">in_transit</option>
+                <option value="delayed">delayed</option>
+                <option value="at_storage">at_storage</option>
+                <option value="completed">completed</option>
+              </select>
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="upd-delay">Delay (minutes)</label>
+              <input class="cs-input" id="upd-delay" type="number" min="0" />
+            </div>
+            <div class="cs-row">
+              <button class="cs-btn" type="submit">Update Status</button>
+              <button id="run-ai-btn" class="cs-btn cs-btn-navy" type="button">Run AI Prediction Now</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="cs-card">
+        <div class="cs-card-header"><h2 class="cs-card-title">Shipment Timeline &amp; Verified Events</h2></div>
+        <div id="timeline-box"></div>
+      </section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./assets/js/pages/shipment-details.js"></script>
+</body>
+</html>

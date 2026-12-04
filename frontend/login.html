@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <header class="cs-topbar">
+    <a class="cs-brand" href="./index.html">
+      <span class="cs-brand-mark">CS</span>
+      <span>
+        <span class="cs-brand-title">COLD SIGHT</span>
+        <span class="cs-brand-tagline">See the Risk. Save the Freshness.</span>
+      </span>
+    </a>
+    <a class="cs-btn cs-btn-secondary cs-btn-sm" href="./register.html">Create Account</a>
+  </header>
+
+  <main class="cs-auth-split">
+    <section class="cs-auth-showcase">
+      <div style="max-width:500px;">
+        <span class="cs-badge cs-badge-ok" style="margin-bottom:1rem;"><span class="cs-dot"></span>Cold-Chain Intelligence</span>
+        <h1 style="margin:0 0 0.75rem;font-size:2.1rem;font-weight:800;letter-spacing:-0.03em;line-height:1.15;">
+          Monitor Cargo Freshness Before Spoilage Occurs.
+        </h1>
+        <p style="margin:0;color:#94a3b8;font-size:0.96rem;">
+          Real-time thermal excursion detection, commodity-specific Q10 &amp; Arrhenius shelf-life estimation, and Ed25519-verified shipment records.
+        </p>
+
+        <ul class="cs-feature-list">
+          <li>
+            <span class="cs-feature-icon">&#10003;</span>
+            <div><strong style="color:#fff;">5 Core Answers:</strong> Status, remaining shelf life, exposure risk, recommended action, and record integrity.</div>
+          </li>
+          <li>
+            <span class="cs-feature-icon">&#10003;</span>
+            <div><strong style="color:#fff;">Honest Provenance:</strong> Clearly distinguishes IoT measurements, simulated telemetry, and external weather estimates.</div>
+          </li>
+          <li>
+            <span class="cs-feature-icon">&#10003;</span>
+            <div><strong style="color:#fff;">Role-Based Workspaces:</strong> Dedicated views for Farmers, Transporters, Warehouse Operators, and Admins.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cs-auth-panel">
+      <div class="cs-card cs-auth-card" style="padding:1.75rem;">
+        <h2 style="margin:0 0 0.25rem;font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;color:var(--cs-white);">Sign In</h2>
+        <p style="margin:0 0 1.25rem;color:var(--cs-text-secondary);font-size:0.88rem;">
+          Enter your credentials or select a seeded demo role below.
+        </p>
+
+        <div id="auth-alert" class="cs-alert" hidden></div>
+
+        <form id="login-form">
+          <div class="cs-form-group">
+            <label class="cs-label" for="email">Email Address</label>
+            <input class="cs-input" id="email" type="email" required placeholder="farmer@coldsight.demo" />
+          </div>
+          <div class="cs-form-group">
+            <label class="cs-label" for="password">Password</label>
+            <input class="cs-input" id="password" type="password" required placeholder="••••••••" />
+          </div>
+          <button id="login-btn" class="cs-btn" style="width:100%;padding:0.65rem;" type="submit">Sign In to Console</button>
+        </form>
+
+        <div style="margin-top:1.35rem;padding-top:1rem;border-top:1px solid var(--cs-border);">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--cs-text-muted);margin-bottom:0.6rem;">
+            Quick-Fill Demo Accounts
+          </div>
+          <div class="cs-grid-2" style="grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <button class="cs-btn cs-btn-secondary cs-btn-sm demo-fill" data-email="farmer@coldsight.demo" type="button">Farmer</button>
+            <button class="cs-btn cs-btn-secondary cs-btn-sm demo-fill" data-email="transporter@coldsight.demo" type="button">Transporter</button>
+            <button class="cs-btn cs-btn-secondary cs-btn-sm demo-fill" data-email="warehouse@coldsight.demo" type="button">Warehouse</button>
+            <button class="cs-btn cs-btn-secondary cs-btn-sm demo-fill" data-email="admin@coldsight.demo" type="button">Administrator</button>
+          </div>
+        </div>
+
+        <p style="margin:1.1rem 0 0;font-size:0.84rem;color:var(--cs-text-secondary);text-align:center;">
+          Need an account? <a href="./register.html" style="font-weight:600;">Register here</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./assets/js/pages/login.js"></script>
+</body>
+</html>

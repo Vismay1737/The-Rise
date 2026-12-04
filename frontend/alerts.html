@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alerts Center — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="alerts-banner" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="margin-bottom:1rem;">
+        <div class="cs-row">
+          <select id="sev-filter" class="cs-select" style="width:auto;">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="WARNING">WARNING</option>
+            <option value="INFO">INFO</option>
+          </select>
+          <select id="ack-filter" class="cs-select" style="width:auto;">
+            <option value="">All Statuses</option>
+            <option value="false">Unacknowledged Only</option>
+            <option value="true">Acknowledged</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="cs-card">
+        <div class="cs-table-wrap" id="alerts-table"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./assets/js/pages/alerts.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Predictions — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="pred-alert" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="margin-bottom:1.25rem;">
+        <div class="cs-row" style="justify-content:space-between;">
+          <div class="cs-row">
+            <label class="cs-label" style="margin:0;" for="shipment-select">Shipment:</label>
+            <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+          </div>
+          <button id="run-pred-btn" class="cs-btn" type="button">Run Shelf-Life &amp; Risk Prediction</button>
+        </div>
+      </section>
+
+      <div class="cs-grid-3" style="margin-bottom:1.25rem;">
+        <section class="cs-card" id="latest-pred-card"></section>
+        <section class="cs-card" id="voi-card"></section>
+        <section class="cs-card" id="cooler-card"></section>
+      </div>
+
+      <section class="cs-card">
+        <div class="cs-card-header"><h2 class="cs-card-title">Prediction History</h2></div>
+        <div class="cs-table-wrap" id="pred-history"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./assets/js/pages/predictions.js"></script>
+</body>
+</html>

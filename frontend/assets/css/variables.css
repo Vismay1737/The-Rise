@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Dark Telemetry Surface Palette (Inspired by Reference UI) */
+  --cs-bg: #0a1015;
+  --cs-bg-elevated: #0f171f;
+  --cs-surface: #131c24;
+  --cs-surface-hover: #18242e;
+  --cs-surface-subtle: #0d141b;
+  --cs-header-bg: linear-gradient(135deg, #0f252e 0%, #0b131a 60%, #0a1015 100%);
+
+  --cs-navy-950: #070c10;
+  --cs-navy-900: #0c151d;
+  --cs-navy-800: #13222e;
+  --cs-navy-700: #1e3343;
+
+  --cs-teal-400: #2dd4bf;
+  --cs-green-700: #047857;
+  --cs-green-600: #059669;
+  --cs-green-500: #10b981;
+  --cs-green-400: #34d399;
+  --cs-green-100: rgba(16, 185, 129, 0.16);
+  --cs-green-50: rgba(16, 185, 129, 0.1);
+
+  --cs-amber-600: #d97706;
+  --cs-amber-500: #f59e0b;
+  --cs-amber-400: #fbbf24;
+  --cs-amber-100: rgba(245, 158, 11, 0.18);
+
+  --cs-red-600: #dc2626;
+  --cs-red-500: #ef4444;
+  --cs-red-400: #f87171;
+  --cs-red-100: rgba(239, 68, 68, 0.18);
+
+  --cs-blue-400: #38bdf8;
+  --cs-blue-100: rgba(56, 189, 248, 0.15);
+
+  --cs-white: #ffffff;
+  --cs-border: rgba(255, 255, 255, 0.08);
+  --cs-border-strong: rgba(255, 255, 255, 0.16);
+
+  --cs-text-primary: #f1f5f9;
+  --cs-text-secondary: #94a3b8;
+  --cs-text-muted: #64748b;
+
+  /* Typography */
+  --cs-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cs-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii & Shadows */
+  --cs-radius-sm: 10px;
+  --cs-radius-md: 14px;
+  --cs-radius-lg: 18px;
+  --cs-shadow-sm: 0 6px 24px -8px rgba(0, 0, 0, 0.55);
+  --cs-shadow-md: 0 18px 42px -14px rgba(0, 0, 0, 0.72);
+  --cs-transition: 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}

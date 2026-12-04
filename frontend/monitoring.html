@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Monitoring — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="mon-alert" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="margin-bottom:1.25rem;">
+        <div class="cs-row" style="justify-content:space-between;">
+          <div class="cs-row">
+            <label class="cs-label" style="margin:0;" for="shipment-select">Shipment:</label>
+            <select id="shipment-select" class="cs-select" style="width:auto;min-width:260px;"></select>
+          </div>
+          <div class="cs-row">
+            <button id="refresh-mon-btn" class="cs-btn cs-btn-secondary cs-btn-sm" type="button">Refresh Data</button>
+            <button id="refresh-wx-btn" class="cs-btn cs-btn-sm" type="button">Fetch Sensorless Weather Estimate</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="mon-kpis" class="cs-grid-4" style="margin-bottom:1.25rem;"></section>
+
+      <div class="cs-grid-2" style="margin-bottom:1.25rem;">
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">IoT Temperature &amp; Humidity Telemetry</h2>
+            <span id="iot-source-badge"></span>
+          </div>
+          <div class="cs-chart-box"><canvas id="iot-chart"></canvas></div>
+        </section>
+
+        <section class="cs-card">
+          <div class="cs-card-header">
+            <h2 class="cs-card-title">Sensorless Weather &amp; Cargo Exposure Estimates</h2>
+            <span class="cs-badge cs-badge-info">NOT Actual Cargo Temp</span>
+          </div>
+          <div id="env-panel"></div>
+        </section>
+      </div>
+
+      <section class="cs-card">
+        <div class="cs-card-header"><h2 class="cs-card-title">Recent Sensor Readings</h2></div>
+        <div class="cs-table-wrap" id="readings-table"></div>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="./assets/js/pages/monitoring.js"></script>
+</body>
+</html>

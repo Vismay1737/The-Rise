@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Shipment — COLD SIGHT</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <div id="topbar"></div>
+  <div class="cs-shell">
+    <aside id="sidebar" class="cs-sidebar"></aside>
+    <main class="cs-main">
+      <div id="page-header" class="cs-page-header"></div>
+      <div id="create-alert" class="cs-alert" hidden></div>
+
+      <section class="cs-card" style="max-width:860px;">
+        <form id="create-shipment-form">
+          <div class="cs-grid-2">
+            <div class="cs-form-group">
+              <label class="cs-label" for="commodityProfileId">Commodity Profile</label>
+              <select class="cs-select" id="commodityProfileId" required></select>
+              <small id="commodity-note" style="color:var(--cs-text-muted);display:block;margin-top:0.25rem;"></small>
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="variety">Variety</label>
+              <input class="cs-input" id="variety" placeholder="e.g., Vine-Ripened" />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="quantity">Quantity</label>
+              <input class="cs-input" id="quantity" type="number" step="0.1" min="0.1" value="500" required />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="unit">Unit</label>
+              <select class="cs-select" id="unit">
+                <option value="kg">kg</option>
+                <option value="L">L</option>
+                <option value="MT">MT</option>
+                <option value="crates">crates</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cs-grid-2">
+            <div class="cs-form-group">
+              <label class="cs-label" for="originName">Origin Name</label>
+              <input class="cs-input" id="originName" value="Salinas Valley Farm, CA" required />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="destName">Destination Name</label>
+              <input class="cs-input" id="destName" value="San Francisco Distribution, CA" required />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="originCoords">Origin Lat, Lng</label>
+              <div class="cs-row">
+                <input class="cs-input" id="originLat" type="number" step="any" value="36.6777" required />
+                <input class="cs-input" id="originLng" type="number" step="any" value="-121.6555" required />
+              </div>
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="destCoords">Destination Lat, Lng</label>
+              <div class="cs-row">
+                <input class="cs-input" id="destLat" type="number" step="any" value="37.7749" required />
+                <input class="cs-input" id="destLng" type="number" step="any" value="-122.4194" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="cs-grid-2">
+            <div class="cs-form-group">
+              <label class="cs-label" for="expectedArrivalAt">Expected Arrival</label>
+              <input class="cs-input" id="expectedArrivalAt" type="datetime-local" required />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="monitoringMode">Monitoring Mode</label>
+              <select class="cs-select" id="monitoringMode">
+                <option value="iot">IoT Mode (ESP32 / Simulator Telemetry)</option>
+                <option value="sensorless">Sensorless Mode (External Weather & Route Estimates)</option>
+              </select>
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="transporterId">Assign Transporter (Optional)</label>
+              <select class="cs-select" id="transporterId"><option value="">Unassigned</option></select>
+            </div>
+            <div class="cs-form-group" id="device-group">
+              <label class="cs-label" for="deviceId">IoT Device (Optional)</label>
+              <select class="cs-select" id="deviceId"><option value="">None / Assign Later</option></select>
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="targetTempC">Target Storage Temp (°C)</label>
+              <input class="cs-input" id="targetTempC" type="number" step="0.1" required />
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-label" for="baselinePricePerUnit">Baseline Selling Price / Unit ($)</label>
+              <input class="cs-input" id="baselinePricePerUnit" type="number" step="0.01" min="0" value="2.50" />
+            </div>
+          </div>
+
+          <div class="cs-form-group">
+            <label class="cs-label" for="notes">Notes</label>
+            <textarea class="cs-textarea" id="notes" rows="2"></textarea>
+          </div>
+
+          <button id="create-btn" class="cs-btn" type="submit">Register Shipment &amp; Sign Genesis Event</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./assets/js/pages/shipment-create.js"></script>
+</body>
+</html>
